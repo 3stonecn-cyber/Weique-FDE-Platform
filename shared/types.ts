@@ -27,6 +27,9 @@ export interface EdgeAuditRow {
   note: string;
 }
 
+/** 对比测试用例 */
+export interface TestCase { id: number; name: string; inputsText: string; createdAt: string }
+
 /** 单套系统的运行结果（对比页展示用） */
 export interface RunResult {
   system: 'v10' | 'v20';

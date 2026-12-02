@@ -1,4 +1,4 @@
-export type { MigrationLog, RunResult, EdgeAuditRow } from '../../shared/types';
+export type { MigrationLog, RunResult, EdgeAuditRow, TestCase } from '../../shared/types';
 
 // ============ 共享类型定义 ============
 
@@ -203,7 +203,6 @@ export interface NodeMapping {
 }
 
 // ============ 测试用例 / 对比记录 ============
-export interface TestCase { id: number; name: string; inputsText: string; createdAt: string }
 
 
 export type CompareVerdict = '' | '一致' | '预期差异' | '需修复';

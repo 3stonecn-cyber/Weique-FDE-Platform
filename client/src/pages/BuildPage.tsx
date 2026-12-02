@@ -5,7 +5,7 @@ import {
   type BuildTask, type BuildRequirement, type BuildCheck, type BuildTemplates,
   type BuildGenerateResult, type BuildReqField, type BuildReqStep, type BuildReqInteraction,
   type LlmConfigList, type BuildChatResult, type BuildChatMessage, type ChatMsg, type ChatPatch, type FolderNode, type BuildTag,
-  type BuildPlan, type BuildRepairResult, type BuildDocTemplate,
+  type BuildPlan, type BuildPlanOp, type BuildRepairResult, type BuildDocTemplate,
   type PlatformWorkflow, type PlatformWorkflowImportInfo, type BuildVersionRow, type BuildVersionDetail, type BuildVerifyCase,
 } from '../api';
 import { fmtTime, Spinner, useToast, useMigrationEvents, copyText } from '../components/ui';
@@ -1403,20 +1403,7 @@ function WorkPanel(props: {
                 <span>节点：<b>{plan.ops.length}</b></span>
                 <span className="bd-muted">{plan.createdAt}</span>
               </div>
-              <table className="bd-table bd-plan-table">
-                <thead><tr><th style={{ width: 40 }}>#</th><th style={{ width: 130 }}>节点</th><th style={{ width: 70 }}>op</th><th>输入引用</th><th>输出</th></tr></thead>
-                <tbody>
-                  {plan.ops.map((o, i) => (
-                    <tr key={`${o.nodeId}-${i}`}>
-                      <td>{i + 1}</td>
-                      <td><b>{o.title}</b><span className="bd-plan-type">{o.type}</span></td>
-                      <td><code>{o.op}</code></td>
-                      <td className="bd-plan-refs">{o.input.length ? o.input.map(r => `\${${r}}`).join('、') : '—'}</td>
-                      <td>{o.output.length ? o.output.join('、') : '—'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <PlanOpsTable ops={plan.ops} />
               <div className="bd-plan-actions">
                 <button className="btn btn-outline" onClick={() => setPlanOpen(false)}>关闭</button>
                 <button className="btn btn-primary" onClick={() => { setPlanOpen(false); doGenerate(); }} disabled={!!action}>确认并生成节点图</button>
@@ -2232,20 +2219,7 @@ function Wizard(props: { taskId: number; templates: BuildTemplates | null; toast
                 <span>节点：<b>{plan.ops.length}</b></span>
                 <span className="bd-muted">{plan.createdAt}</span>
               </div>
-              <table className="bd-table bd-plan-table">
-                <thead><tr><th style={{ width: 40 }}>#</th><th style={{ width: 110 }}>节点</th><th style={{ width: 80 }}>op</th><th>输入引用</th><th>输出</th></tr></thead>
-                <tbody>
-                  {plan.ops.map((o, i) => (
-                    <tr key={`${o.nodeId}-${i}`}>
-                      <td>{i + 1}</td>
-                      <td><b>{o.title}</b><span className="bd-plan-type">{o.type}</span></td>
-                      <td><code>{o.op}</code></td>
-                      <td className="bd-plan-refs">{o.input.length ? o.input.map(r => `\${${r}}`).join('、') : '—'}</td>
-                      <td>{o.output.length ? o.output.join('、') : '—'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <PlanOpsTable ops={plan.ops} />
               {plan.warnings.length > 0 && (
                 <div className="bd-plan-warns">
                   <b>校验提醒（{plan.warnings.length}）</b>
@@ -2634,6 +2608,27 @@ function HelpTab() {
         <p><b>删除构建任务会影响 2.0 吗？</b> 不会。删除仅清理本地记录；2.0 工作流删除不可逆，须在流程迁移模块勾选授权后才会执行。</p>
       </section>
     </div>
+  );
+}
+
+
+/** 构建计划节点表（步骤 2 与聊天模式的两处预览共用） */
+function PlanOpsTable({ ops }: { ops: BuildPlanOp[] }) {
+  return (
+    <table className="bd-table bd-plan-table">
+      <thead><tr><th style={{ width: 40 }}>#</th><th style={{ width: 120 }}>节点</th><th style={{ width: 75 }}>op</th><th>输入引用</th><th>输出</th></tr></thead>
+      <tbody>
+        {ops.map((o, i) => (
+          <tr key={`${o.nodeId}-${i}`}>
+            <td>{i + 1}</td>
+            <td><b>{o.title}</b><span className="bd-plan-type">{o.type}</span></td>
+            <td><code>{o.op}</code></td>
+            <td className="bd-plan-refs">{o.input.length ? o.input.map(r => `\${${r}}`).join('、') : '—'}</td>
+            <td>{o.output.length ? o.output.join('、') : '—'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 

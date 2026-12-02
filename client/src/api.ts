@@ -281,7 +281,7 @@ export interface MigrationRecord {
 }
 
 // MigrationLog 定义在 shared/types.ts（前后端共用）
-export type { MigrationLog, EdgeAuditRow, RunResult } from '../../shared/types';
+export type { MigrationLog, EdgeAuditRow, RunResult, TestCase } from '../../shared/types';
 
 export interface NodeMapping {
   id: number;
@@ -414,7 +414,6 @@ export interface DepRecord {
   updatedAt: string;
 }
 
-export interface TestCase { id: number; name: string; inputsText: string; createdAt: string }
 
 export interface DiffItem {
   path: string;
