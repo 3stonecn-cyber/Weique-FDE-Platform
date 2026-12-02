@@ -46,3 +46,6 @@ docs/**/*.gif
 coverage/
 test-results/
 playwright-report/
+
+# 部署包产物
+release/

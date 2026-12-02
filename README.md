@@ -41,6 +41,18 @@
 
 自测产物输出在 `data/demo-out/`：流程清单模板.xlsx、导入错误报告.xlsx、六类报表.xlsx。
 
+## 部署包（Windows / macOS / Linux）
+
+打包一个**免安装离线包**（含构建产物与生产依赖，目标机器只需 Node ≥ 22.5）：
+
+```bash
+npm run package          # 输出 release/weique-fde-<版本>-universal.zip 与 .tar.gz
+```
+
+包内自带三平台启动脚本：`start.cmd`（Windows）、`start.command`（macOS 双击）、`start.sh`（Linux/macOS）。
+三系统的解压、启动、后台常驻（systemd / launchd / NSSM）、HTTPS 反代与升级步骤见：
+[docs/部署包使用说明.md](docs/部署包使用说明.md)。
+
 ## 部署与嵌入平台
 
 控制台默认独立运行在 `http://127.0.0.1:4780/`，同时支持作为子应用挂到平台管理系统的子路径或 iframe 中。全部通过环境变量控制，无需改代码：

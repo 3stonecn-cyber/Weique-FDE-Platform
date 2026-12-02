@@ -11,7 +11,8 @@
     "build": "tsc -p tsconfig.server.json && vite build && node scripts/copy-skills.mjs",
     "start": "node --disable-warning=ExperimentalWarning dist/server/src/index.js",
     "test": "vitest run",
-    "demo:reset": "node scripts/reset-demo.mjs"
+    "demo:reset": "node scripts/reset-demo.mjs",
+    "package": "node scripts/package-release.mjs"
   },
   "dependencies": {
     "exceljs": "^4.4.0",
