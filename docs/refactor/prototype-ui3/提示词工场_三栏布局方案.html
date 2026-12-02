@@ -1,0 +1,202 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+:root{--bg:#f6f7fb;--cd:#fff;--bd:#e4e9f2;--tx:#1a2230;--mu:#6b7686;--pri:#4f46e5;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:12.5px/1.5 -apple-system,"PingFang SC",sans-serif;padding:10px}
+.note{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.n{flex:1 1 200px;padding:6px 10px;border-radius:8px;background:#eef2ff;border:1px solid #c7d2fe;font-size:10.5px;color:#3730a3}
+.n b{display:block;font-size:11px;margin-bottom:1px}
+/* 整体三栏：左文件夹 / 中工作流 / 右详情 —— 全部等高，独立滚动 */
+.app{display:grid;grid-template-columns:210px 300px minmax(0,1fr);gap:10px;height:calc(100vh - 74px);min-height:620px}
+.col{background:var(--cd);border:1px solid var(--bd);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+.ch{padding:8px 11px;border-bottom:1px solid var(--bd);background:#fbfcff;font-size:11px;font-weight:700;color:#475569;display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.ch .cnt{margin-left:auto;font-weight:400;color:var(--mu);font-size:10px}
+.scroll{overflow-y:auto;flex:1;min-height:0}
+.scroll::-webkit-scrollbar{width:7px}.scroll::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:7px}
+/* 左：文件夹 —— 与中间等高（修复"太短"） */
+.fitem{display:flex;align-items:center;gap:7px;padding:7px 11px;font-size:11.5px;cursor:pointer;border-left:3px solid transparent}
+.fitem:hover{background:#f5f7ff}
+.fitem.on{background:#eef2ff;border-left-color:var(--pri);font-weight:650;color:#3730a3}
+.fitem .c{margin-left:auto;font-size:10px;color:var(--mu);background:#f1f5f9;border-radius:9px;padding:0 6px}
+/* 中：工作流（独立搜索+独立滚动） */
+.search{padding:7px 9px;border-bottom:1px solid var(--bd);flex:0 0 auto;background:#fff}
+.search input{width:100%;height:28px;border:1px solid var(--bd);border-radius:7px;padding:0 9px;font-size:11.5px;font-family:inherit}
+.wf{padding:8px 11px;border-bottom:1px solid #f4f6fa;cursor:pointer;border-left:3px solid transparent}
+.wf:hover{background:#f9fbff}
+.wf.on{background:#eef2ff;border-left-color:var(--pri)}
+.wf .t{font-size:12px;font-weight:650;line-height:1.35}
+.wf .m{font-size:10px;color:var(--mu);margin-top:2px;display:flex;gap:6px;flex-wrap:wrap}
+.wf .b{font-size:9.5px;padding:0 5px;border-radius:3px;background:#f1f5f9;color:#475569;font-weight:700}
+/* 右：详情 = 版本卡 → 版本选择 → LLM节点 → 提示词 */
+.detail{display:flex;flex-direction:column;min-height:0}
+.dh{padding:9px 13px;border-bottom:1px solid var(--bd);flex:0 0 auto}
+.dh h3{margin:0;font-size:13.5px;font-weight:750}
+.dh .sub{font-size:10.5px;color:var(--mu);margin-top:1px}
+.acts{margin-left:auto;display:flex;gap:6px}
+.btn{height:24px;padding:0 9px;border:1px solid var(--bd);border-radius:6px;background:#fff;font-size:10.5px;font-weight:650;cursor:pointer;font-family:inherit;color:#475569}
+.btn.pri{background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff;border-color:transparent}
+/* ① 版本卡（横向胶囊，先展示） */
+.strip{padding:8px 12px;border-bottom:1px solid var(--bd);flex:0 0 auto;background:#fcfdff}
+.strip-h{font-size:9.5px;font-weight:700;color:#94a3b8;letter-spacing:.3px;margin-bottom:5px;display:flex;align-items:center;gap:6px}
+.vrow{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px}
+.vrow::-webkit-scrollbar{height:6px}.vrow::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:6px}
+.vc{flex:0 0 auto;border:1px solid var(--bd);border-radius:7px;background:#fff;padding:4px 9px;cursor:pointer;font-family:inherit;text-align:left;min-width:54px}
+.vc:hover{border-color:#a5b4fc}
+.vc.on{border-color:var(--pri);background:#eef2ff;box-shadow:0 0 0 1px var(--pri) inset}
+.vc .v{font-size:11px;font-weight:800;color:#1a2230;display:block}
+.vc.on .v{color:#3730a3}
+.vc .w{font-size:8.5px;color:#94a3b8;display:block}
+.vc .g{font-size:8px;font-weight:800;padding:0 3px;border-radius:2px;background:#fef3c7;color:#b45309;margin-left:3px}
+/* ② 版本对比选择（后出现） */
+.cmp{padding:7px 12px;border-bottom:1px solid var(--bd);flex:0 0 auto;background:#fafbff;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:10.5px}
+.cmp .lb{color:#94a3b8;font-weight:700;font-size:9.5px}
+.cmp select{height:24px;border:1px solid var(--bd);border-radius:6px;font-size:10.5px;font-family:inherit;padding:0 6px;background:#fff}
+.cmp .sc{font-size:9.5px;padding:1px 6px;border-radius:9px;font-weight:700}
+.sc.m{background:#fef3c7;color:#b45309}.sc.a{background:#dcfce7;color:#15803d}.sc.u{background:#f1f5f9;color:#64748b}
+/* ③ LLM 节点（横向紧凑条，不再占一列） */
+.nodes{padding:7px 12px;border-bottom:1px solid var(--bd);flex:0 0 auto;display:flex;gap:5px;overflow-x:auto;background:#fff}
+.nd{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid var(--bd);border-radius:7px;background:#fff;cursor:pointer;font-family:inherit;font-size:11px;font-weight:650}
+.nd:hover{border-color:#a5b4fc}
+.nd.on{border-color:var(--pri);background:#eef2ff;color:#3730a3}
+.nd .d{width:5px;height:5px;border-radius:50%;background:#cbd5e1}
+.nd .d.m{background:#f59e0b}.nd .d.n{background:#22c55e}
+.nd .mini{font-size:8px;padding:0 3px;border-radius:2px;font-weight:800}
+.mi-s{background:#ede9fe;color:#6d28d9}.mi-u{background:#dbeafe;color:#1d4ed8}
+/* ④ 提示词 */
+.pbody{flex:1;overflow-y:auto;min-height:0;padding:10px 14px}
+.pbody::-webkit-scrollbar{width:7px}.pbody::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:7px}
+.ph2{display:flex;align-items:center;gap:7px;margin-bottom:8px;flex-wrap:wrap}
+.ph2 .nm{font-size:12.5px;font-weight:750}
+.pill{font-size:9px;font-weight:800;padding:1px 7px;border-radius:4px;letter-spacing:.2px}
+.pill.s{background:#ede9fe;color:#6d28d9}.pill.u{background:#dbeafe;color:#1d4ed8}
+.pill.c{background:#fef3c7;color:#b45309;border-radius:9px}
+.seg{border:1px solid var(--bd);border-radius:9px;overflow:hidden;margin-bottom:10px}
+.seg-h{display:flex;align-items:center;gap:6px;padding:5px 10px;background:#fafbff;border-bottom:1px solid var(--bd);font-size:10px;font-weight:750;color:#475569}
+.seg-h .len{margin-left:auto;font-weight:400;color:#94a3b8;font-size:9.5px}
+.txt{padding:9px 11px;font-family:var(--mono);font-size:11px;line-height:1.72;white-space:pre-wrap;word-break:break-word;color:#334155;max-height:220px;overflow:auto}
+/* 差异行 */
+.dl{display:flex;align-items:stretch;font-family:var(--mono);font-size:10.5px;line-height:1.68;border-bottom:1px solid #f6f8fc}
+.dl:last-child{border-bottom:none}
+.dl .ln{flex:0 0 26px;text-align:right;padding-right:5px;font-size:9px;color:#c2ccda;user-select:none;display:flex;align-items:center;justify-content:flex-end}
+.dl .tx{flex:1;padding:0 8px}
+.dl.add{background:#f7fef9;border-left:3px solid #22c55e}.dl.add .tx{color:#14532d}
+.dl.del{background:#fff8f8;border-left:3px solid #ef4444}.dl.del .tx{color:#7f1d1d;text-decoration:line-through;text-decoration-color:rgba(220,38,38,.3)}
+.dl.same{border-left:3px solid transparent}
+.lt{flex:0 0 auto;align-self:center;margin-right:6px;font-family:-apple-system,sans-serif;font-size:8px;font-weight:800;padding:0 4px;border-radius:2px;line-height:13px}
+.lt.a{background:#d1fae5;color:#047857}.lt.d{background:#fee2e2;color:#b91c1c}
+/* 悬浮复制 */
+.fab{position:sticky;bottom:8px;float:right;display:inline-flex;border-radius:7px;overflow:hidden;box-shadow:0 5px 16px -5px rgba(79,70,229,.55);margin-right:2px}
+.fab button{border:none;background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff;font-family:inherit;font-size:10.5px;font-weight:700;padding:4px 10px;cursor:pointer}
+.fab button.c{border-left:1px solid rgba(255,255,255,.3);padding:4px 6px;font-size:8px}
+</style></head><body>
+
+<div class="note">
+  <div class="n"><b>① 文件夹栏加长</b>三栏等高（占满屏），文件夹列表可滚动，不再只有几行</div>
+  <div class="n"><b>② 工作流独立滚动</b>搜索框固定顶部，列表单独滚动，互不影响</div>
+  <div class="n"><b>③ 顺序调整</b>版本卡 → 版本选择 → LLM节点 → 提示词（你要求的顺序）</div>
+  <div class="n"><b>④ 节点改横排</b>不再占一列，横向一条点选</div>
+</div>
+
+<div class="app">
+  <!-- ① 文件夹（与整屏等高） -->
+  <div class="col">
+    <div class="ch">文件夹<span class="cnt">280 流程</span></div>
+    <div class="scroll">
+      <div class="fitem on">📂 全部工作流<span class="c">280</span></div>
+      <div class="fitem">📁 未分组<span class="c">23</span></div>
+      <div class="fitem">📁 假释-证据审查-征求意见…<span class="c">19</span></div>
+      <div class="fitem">📁 案件基本信息<span class="c">0</span></div>
+      <div class="fitem">📁 案件审查<span class="c">0</span></div>
+      <div class="fitem">📁 案卡<span class="c">10</span></div>
+      <div class="fitem">📁 行政<span class="c">2</span></div>
+      <div class="fitem">📁 减刑假释-全案要素<span class="c">139</span></div>
+      <div class="fitem">📁 执行<span class="c">1</span></div>
+      <div class="fitem">📁 审查意见<span class="c">1</span></div>
+      <div class="fitem">📁 审查罪犯基本情况<span class="c">1</span></div>
+      <div class="fitem">📁 行刑反向衔接<span class="c">23</span></div>
+      <div class="fitem">📁 证据审查-裁定审查<span class="c">3</span></div>
+      <div class="fitem">📁 证据审查-提请建议书副…<span class="c">4</span></div>
+      <div class="fitem">📁 减刑-证据审查-征求意见…<span class="c">29</span></div>
+      <div class="fitem">📁 执行机关意见<span class="c">2</span></div>
+      <div class="fitem">📁 天津-民事<span class="c">23</span></div>
+      <div class="fitem">📁 刑事<span class="c">1</span></div>
+    </div>
+  </div>
+
+  <!-- ② 工作流（独立搜索 + 独立滚动） -->
+  <div class="col">
+    <div class="ch">工作流<span class="cnt">280 条</span></div>
+    <div class="search"><input placeholder="搜索工作流名称 / 编号"></div>
+    <div class="scroll">
+      <div class="wf"><div class="t">1.1 审查提请假释罪犯是否属于不得假释</div><div class="m"><span class="b">2 版本</span><span class="b">1 LLM</span><span>12-01 11:28</span></div></div>
+      <div class="wf"><div class="t">1.1 审查法院作出减裁定后是否在七日内</div><div class="m"><span class="b">3 版本</span><span class="b">1 LLM</span><span>12-01 11:28</span></div></div>
+      <div class="wf"><div class="t">1.1 审查罪犯服刑期间具体表现</div><div class="m"><span class="b">13 版本</span><span class="b">1 LLM</span><span>12-01 11:28</span></div></div>
+      <div class="wf"><div class="t">1.2 审查提请假释罪犯是否属于从严假释</div><div class="m"><span class="b">2 版本</span><span class="b">1 LLM</span><span>12-01 11:28</span></div></div>
+      <div class="wf"><div class="t">1.2 审查法院是否采纳检察机关的意见</div><div class="m"><span class="b">3 版本</span><span class="b">1 LLM</span><span>12-01 11:28</span></div></div>
+      <div class="wf"><div class="t">1.2 审查罪犯考核表现材料是否遗漏或错</div><div class="m"><span class="b">4 版本</span><span class="b">1 LLM</span><span>12-01 11:28</span></div></div>
+      <div class="wf"><div class="t">1.3 审查拟提请减刑建议书/征求意见函</div><div class="m"><span class="b">2 版本</span><span class="b">1 LLM</span><span>12-01 11:28</span></div></div>
+      <div class="wf"><div class="t">1.3 审查提请假释罪犯是否属于从宽假释</div><div class="m"><span class="b">2 版本</span><span class="b">1 LLM</span><span>12-01 11:28</span></div></div>
+      <div class="wf on"><div class="t">争议焦点审查</div><div class="m"><span class="b">12 版本</span><span class="b">4 LLM</span><span>12-01 11:28</span></div></div>
+      <div class="wf"><div class="t">减刑征求意见反馈函</div><div class="m"><span class="b">6 版本</span><span class="b">5 LLM</span><span>12-01 11:28</span></div></div>
+    </div>
+  </div>
+
+  <!-- 右：详情 -->
+  <div class="col detail">
+    <div class="dh" style="display:flex;align-items:flex-start;gap:8px">
+      <div><h3>争议焦点审查</h3><div class="sub">zyjdsc · 12 版本 · 4 LLM 节点 · 88 条提示词</div></div>
+      <div class="acts"><button class="btn">重新采集</button><button class="btn">检查画布</button></div>
+    </div>
+
+    <!-- ① 版本卡（先展示） -->
+    <div class="strip">
+      <div class="strip-h">版本（12）· 点击切换<span style="margin-left:auto;font-weight:400">v12 为最新</span></div>
+      <div class="vrow">
+        <button class="vc on"><span class="v">v12</span><span class="w">葛欣怡</span></button>
+        <button class="vc"><span class="v">v11</span><span class="w">admin</span></button>
+        <button class="vc"><span class="v">v10</span><span class="w">admin</span><span class="g">改4</span></button>
+        <button class="vc"><span class="v">v9</span><span class="w">admin</span><span class="g">改4</span></button>
+        <button class="vc"><span class="v">v8</span><span class="w">admin</span><span class="g">改4</span></button>
+        <button class="vc"><span class="v">v7</span><span class="w">admin</span><span class="g">改4</span></button>
+        <button class="vc"><span class="v">v6</span><span class="w">admin</span><span class="g">改4</span></button>
+        <button class="vc"><span class="v">v5</span><span class="w">admin</span><span class="g">改4</span></button>
+        <button class="vc"><span class="v">v4</span><span class="w">admin</span><span class="g">改4</span></button>
+        <button class="vc"><span class="v">v3</span><span class="w">admin</span><span class="g">改8</span></button>
+        <button class="vc"><span class="v">v2</span><span class="w">admin</span></button>
+        <button class="vc"><span class="v">v1</span><span class="w">admin</span></button>
+      </div>
+    </div>
+
+    <!-- ② 版本对比选择（后有） -->
+    <div class="cmp">
+      <span class="lb">对比</span>
+      <select><option>v1（admin）</option><option>v2</option></select>
+      <span style="color:#94a3b8">→</span>
+      <select><option>v12（葛欣怡）</option><option>v11</option></select>
+      <span class="sc m">修改 4</span><span class="sc a">新增 0</span><span class="sc u">未变 4</span>
+      <span style="margin-left:auto;color:#94a3b8">差异视图</span>
+      <button class="btn">统一</button><button class="btn pri">差异</button><button class="btn">并排</button>
+    </div>
+
+    <!-- ③ LLM 节点横排 -->
+    <div class="nodes">
+      <button class="nd on"><span class="d m"></span>审查焦点组A<span class="mini mi-s">S</span><span class="mini mi-u">U</span></button>
+      <button class="nd"><span class="d m"></span>审查焦点组B<span class="mini mi-s">S</span><span class="mini mi-u">U</span></button>
+      <button class="nd"><span class="d"></span>审查焦点组C<span class="mini mi-s">S</span><span class="mini mi-u">U</span></button>
+      <button class="nd"><span class="d"></span>审查焦点组D<span class="mini mi-s">S</span><span class="mini mi-u">U</span></button>
+    </div>
+
+    <!-- ④ 提示词 -->
+    <div class="pbody">
+      <div class="ph2"><span class="nm">审查焦点组A</span><span class="pill s">SYSTEM</span><span class="pill c">已修改 +12 −8</span><span style="margin-left:auto;font-size:9.5px;color:#94a3b8">3447 字</span></div>
+      <div class="seg">
+        <div class="seg-h">差异对比 · v1 → v12<span class="len">96 行 · 变更 20 行</span></div>
+        <div class="dl same"><span class="ln">5</span><span class="tx">你是检察机关起诉书评查专家。起诉书是检察院对外发布的权威法律文书。</span></div>
+        <div class="dl del"><span class="ln">8</span><span class="tx">7. 无需输出标题，禁止输出 markdown 格式，禁止生成空行</span><span class="lt d">v1</span></div>
+        <div class="dl add"><span class="ln">8</span><span class="tx">7. 无需输出标题，禁止输出 markdown 格式，禁止生成空行；每段首行缩进两个字符</span><span class="lt a">v12</span></div>
+        <div class="dl same"><span class="ln">9</span><span class="tx">**【输出示例（参考）】**</span></div>
+      </div>
+      <div class="fab"><button>复制提示词</button><button class="c">▾</button></div>
+    </div>
+  </div>
+</div>
+</body></html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>AgentFlow 构建模块设计稿 · 三步流水线</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f7fa; color: #0f172a; font-size: 13px; }
+  .page { width: 1440px; margin: 0 auto; }
+
+  /* ===== 顶栏 ===== */
+  .topbar { height: 56px; background: #fff; border-bottom: 1px solid #e8edf4; display: flex; align-items: center; gap: 16px; padding: 0 24px; }
+  .crumbs { display: flex; align-items: center; gap: 9px; color: #94a3b8; font-size: 13px; }
+  .crumbs b { color: #0f172a; font-size: 14px; }
+  .logo { width: 26px; height: 26px; border-radius: 7px; background: linear-gradient(135deg,#7c3aed,#4f46e5); display: flex; align-items: center; justify-content: center; }
+  .logo svg { width: 15px; height: 15px; }
+  .search { margin-left: auto; display: flex; align-items: center; gap: 8px; background: #f5f7fa; border: 1px solid #e8edf4; border-radius: 8px; padding: 7px 12px; width: 260px; color: #94a3b8; }
+  .kbd { margin-left: auto; font-size: 11px; background: #fff; border: 1px solid #e8edf4; border-radius: 4px; padding: 1px 6px; color: #94a3b8; }
+  .bell { color: #94a3b8; position: relative; }
+  .bell i { position: absolute; top: 0; right: 0; width: 6px; height: 6px; border-radius: 50%; background: #ef4444; }
+  .pill { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #16a34a; background: #e6f6ec; border-radius: 999px; padding: 4px 10px; }
+  .pill i { width: 6px; height: 6px; border-radius: 50%; background: #16a34a; }
+  .avatar { width: 28px; height: 28px; border-radius: 50%; background: #0f172a; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+
+  /* ===== 一级导航 ===== */
+  .nav { height: 46px; background: #fff; border-bottom: 1px solid #e8edf4; display: flex; align-items: stretch; padding: 0 24px; gap: 26px; }
+  .nav a { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #475569; text-decoration: none; border-bottom: 2px solid transparent; }
+  .nav a.active { color: #7c3aed; font-weight: 600; border-bottom-color: #7c3aed; }
+  .badge { font-size: 11px; background: #fef3c7; color: #d97706; border-radius: 999px; padding: 1px 7px; }
+
+  /* ===== 模块页签 ===== */
+  .modbar { height: 50px; background: #fff; border-bottom: 1px solid #e8edf4; display: flex; align-items: center; padding: 0 24px; gap: 18px; }
+  .modbar a { font-size: 13px; color: #64748b; text-decoration: none; padding: 13px 2px; border-bottom: 2px solid transparent; }
+  .modbar a.active { color: #7c3aed; font-weight: 600; border-bottom-color: #7c3aed; }
+
+  .main { padding: 20px 24px 40px; }
+
+  /* ===== 任务头 + 步骤条 ===== */
+  .task-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .task-head h2 { font-size: 18px; }
+  .tag { font-size: 12px; border-radius: 999px; padding: 3px 10px; }
+  .tag-purple { background: #f3edff; color: #7c3aed; }
+  .steps { background: #fff; border: 1px solid #e8edf4; border-radius: 12px; padding: 14px 20px; display: flex; align-items: center; gap: 0; margin-bottom: 16px; }
+  .step { display: flex; align-items: center; gap: 10px; }
+  .step-num { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; }
+  .step-num.done { background: #e6f6ec; color: #16a34a; }
+  .step-num.cur { background: #7c3aed; color: #fff; }
+  .step-num.todo { background: #f1f5f9; color: #94a3b8; }
+  .step-txt b { font-size: 14px; display: block; }
+  .step-txt small { color: #94a3b8; font-size: 11px; }
+  .step.cur .step-txt b { color: #7c3aed; }
+  .step.todo .step-txt b { color: #94a3b8; }
+  .step-line { flex: 1; height: 2px; background: #e8edf4; margin: 0 16px; position: relative; }
+  .step-line.done { background: #16a34a; }
+  .step-line::after { content: ''; position: absolute; right: -4px; top: -3px; border-left: 5px solid #e8edf4; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
+  .step-line.done::after { border-left-color: #16a34a; }
+
+  /* ===== 主区：节点图 + 校验面板 ===== */
+  .row { display: flex; gap: 16px; align-items: stretch; }
+  .card { background: #fff; border: 1px solid #e8edf4; border-radius: 12px; }
+  .graph-card { flex: 1.5; min-width: 0; }
+  .graph-head { padding: 13px 16px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .graph-head b { font-size: 14px; }
+  .graph-head .sub { color: #94a3b8; font-size: 12px; }
+  .graph-head .zoom { margin-left: auto; display: flex; gap: 6px; color: #94a3b8; }
+  .zoom span { width: 24px; height: 24px; border: 1px solid #e8edf4; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+  .canvas { position: relative; height: 250px; background: #fafbfd; background-image: radial-gradient(#e8edf4 1px, transparent 1px); background-size: 18px 18px; border-radius: 0 0 12px 12px; }
+  .canvas svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .node { position: absolute; width: 150px; background: #fff; border: 1px solid #dbe3ee; border-radius: 9px; padding: 9px 12px; box-shadow: 0 1px 3px rgba(15,23,42,.06); }
+  .node .nm { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .node .tp { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .node .ic { width: 18px; height: 18px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; color: #fff; flex-shrink: 0; }
+  .node.err { border: 1.5px solid #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,.12); }
+  .node.err::after { content: '2'; position: absolute; top: -8px; right: -8px; width: 18px; height: 18px; border-radius: 50%; background: #ef4444; color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+  .edge-label { font-size: 11px; fill: #94a3b8; }
+
+  /* 校验面板 */
+  .chk-card { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .chk-head { padding: 13px 16px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; gap: 8px; }
+  .chk-head b { font-size: 14px; }
+  .chk-stats { margin-left: auto; display: flex; gap: 6px; font-size: 11px; }
+  .chk-stats span { border-radius: 999px; padding: 2px 8px; }
+  .st-ok { background: #e6f6ec; color: #16a34a; }
+  .st-err { background: #fdeaea; color: #dc2626; }
+  .st-warn { background: #fdf1e0; color: #d97706; }
+  .chk-body { padding: 12px 16px; overflow: hidden; }
+  .chk-sec { font-size: 12px; font-weight: 600; margin: 4px 0 8px; }
+  .chk-sec.err { color: #dc2626; }
+  .chk-sec.warn { color: #d97706; }
+  .chk-item { border: 1px solid #f1f5f9; border-left: 3px solid #dc2626; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; background: #fff; }
+  .chk-item.w { border-left-color: #f59e0b; }
+  .chk-item .t { font-size: 12.5px; color: #334155; }
+  .chk-item .t b { color: #0f172a; }
+  .chk-item .d { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .locate { float: right; font-size: 11px; color: #7c3aed; border: 1px solid #e4d9ff; background: #faf7ff; border-radius: 5px; padding: 1px 7px; margin-left: 8px; }
+  .chk-foot { margin-top: auto; padding: 10px 16px; border-top: 1px solid #f1f5f9; display: flex; align-items: center; gap: 8px; font-size: 12px; color: #94a3b8; background: #fafbfd; border-radius: 0 0 12px 12px; }
+  .chk-foot .bx { width: 14px; height: 14px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; }
+
+  /* 操作栏 */
+  .actions { background: #fff; border: 1px solid #e8edf4; border-radius: 12px; margin-top: 16px; padding: 13px 16px; display: flex; align-items: center; gap: 10px; }
+  .actions .info { color: #64748b; font-size: 12.5px; }
+  .actions .info b { color: #0f172a; }
+  .btn { border: 1px solid #dbe3ee; background: #fff; color: #334155; border-radius: 8px; padding: 8px 18px; font-size: 13px; cursor: pointer; }
+  .btn.primary { background: #7c3aed; border-color: #7c3aed; color: #fff; font-weight: 600; }
+  .btn.primary.dis { background: #c4b5fd; border-color: #c4b5fd; cursor: not-allowed; }
+  .btn.ghost { border-color: transparent; color: #64748b; }
+  .actions .sp { margin-left: auto; }
+  .hint { font-size: 12px; color: #dc2626; }
+
+  /* ===== 整合映射 ===== */
+  .sec-title { display: flex; align-items: center; gap: 8px; margin: 26px 0 14px; }
+  .sec-title h3 { font-size: 15px; }
+  .sec-title .bar { width: 4px; height: 15px; border-radius: 2px; background: linear-gradient(180deg,#7c3aed,#4f46e5); }
+  .sec-title .sub { color: #94a3b8; font-size: 12px; }
+  .map { display: flex; gap: 16px; }
+  .map-card { flex: 1; background: #fff; border: 1px solid #e8edf4; border-radius: 12px; padding: 16px 18px; position: relative; }
+  .map-card .num { width: 34px; height: 34px; border-radius: 10px; color: #fff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+  .map-card h4 { font-size: 15px; margin-bottom: 2px; }
+  .map-card .from { font-size: 11px; color: #94a3b8; margin-bottom: 10px; }
+  .map-card ul { list-style: none; }
+  .map-card li { font-size: 12.5px; color: #475569; padding: 4px 0; display: flex; gap: 8px; align-items: baseline; }
+  .map-card li::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #c4b5fd; flex-shrink: 0; }
+  .m1 { background: linear-gradient(135deg,#7c3aed,#6d28d9); }
+  .m2 { background: linear-gradient(135deg,#4f46e5,#2563eb); }
+  .m3 { background: linear-gradient(135deg,#0ea5e9,#06b6d4); }
+  .map-arrow { position: absolute; right: -13px; top: 50%; transform: translateY(-50%); color: #cbd5e1; font-size: 18px; z-index: 2; }
+
+  /* ===== 任务列表 ===== */
+  .list-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .list-head .btn { margin-left: auto; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e8edf4; border-radius: 12px; overflow: hidden; }
+  th { text-align: left; font-size: 12px; color: #94a3b8; font-weight: 500; padding: 11px 16px; background: #fafbfd; border-bottom: 1px solid #f1f5f9; }
+  td { padding: 12px 16px; border-bottom: 1px solid #f6f8fb; font-size: 13px; color: #334155; }
+  tr:last-child td { border-bottom: none; }
+  .tag-done { background: #e6f6ec; color: #16a34a; }
+  .tag-run { background: #e8f0ff; color: #2563eb; }
+  .tag-conf { background: #f3edff; color: #7c3aed; }
+  .tag-draft { background: #f1f5f9; color: #64748b; }
+  .type-chip { display: inline-block; font-size: 11px; border: 1px solid #e8edf4; border-radius: 5px; padding: 1px 7px; color: #64748b; background: #fafbfd; }
+  .op { color: #7c3aed; font-size: 12.5px; }
+  .foot-note { margin-top: 22px; text-align: center; color: #cbd5e1; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- 顶栏 -->
+  <div class="topbar">
+    <div class="crumbs">
+      <span class="logo"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16v11H4z" stroke="#fff" stroke-width="1.8"/><path d="M7 14l3-3 3 3 4-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+      <b>FDE 平台</b><span>/</span><span>AgentFlow 构建</span>
+    </div>
+    <div class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#94a3b8" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/></svg>搜索工作流、任务、功能…<span class="kbd">⌘ K</span></div>
+    <span class="bell"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6" stroke="#94a3b8" stroke-width="1.7"/><path d="M10 19a2 2 0 0 0 4 0" stroke="#94a3b8" stroke-width="1.7"/></svg><i></i></span>
+    <span class="pill"><i></i>全链路在线</span>
+    <span class="avatar">F</span>
+  </div>
+
+  <!-- 一级导航 -->
+  <div class="nav">
+    <a>工作台</a>
+    <a>流程迁移</a>
+    <a class="active">AgentFlow 构建</a>
+    <a>提示词版本<span class="badge">规划中</span></a>
+    <a>系统配置</a>
+  </div>
+
+  <!-- 模块页签 -->
+  <div class="modbar">
+    <a>构建任务</a>
+    <a class="active">新建构建</a>
+    <a>构建规范</a>
+  </div>
+
+  <div class="main">
+
+    <!-- 任务头 -->
+    <div class="task-head">
+      <h2>材料脱敏</h2>
+      <span class="tag tag-purple">Chatbot</span>
+      <span style="color:#94a3b8;font-size:12.5px;">demo_tm_001 · 分类：材料类 · 共享</span>
+    </div>
+
+    <!-- 三步步骤条 -->
+    <div class="steps">
+      <div class="step">
+        <span class="step-num done">✓</span>
+        <span class="step-txt"><b>定义需求</b><small>说清楚要做什么</small></span>
+      </div>
+      <div class="step-line done"></div>
+      <div class="step cur">
+        <span class="step-num cur">2</span>
+        <span class="step-txt"><b>审图发布</b><small>看清楚再上线</small></span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step todo">
+        <span class="step-num todo">3</span>
+        <span class="step-txt"><b>验证交付</b><small>跑通了才算数</small></span>
+      </div>
+    </div>
+
+    <!-- 节点图 + 校验面板 -->
+    <div class="row">
+      <div class="card graph-card">
+        <div class="graph-head">
+          <b>节点图预览</b><span class="sub">点击节点可查看/修改参数 · 校验问题已标红</span>
+          <span class="zoom"><span>−</span><span>100%</span><span>＋</span></span>
+        </div>
+        <div class="canvas">
+          <svg viewBox="0 0 810 250" preserveAspectRatio="none">
+            <path d="M 86 68 H 246" stroke="#cbd5e1" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+            <path d="M 246 68 H 406" stroke="#cbd5e1" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+            <path d="M 406 100 V 136" stroke="#cbd5e1" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+            <text x="416" y="124" class="edge-label">齐全</text>
+            <path d="M 481 68 C 560 68 566 100 566 136" stroke="#cbd5e1" stroke-width="1.5" fill="none" marker-end="url(#ar)" stroke-dasharray="4 3"/>
+            <text x="520" y="104" class="edge-label">缺材料</text>
+            <path d="M 481 168 H 496" stroke="#cbd5e1" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+            <path d="M 636 168 H 656" stroke="#cbd5e1" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+            <defs>
+              <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#cbd5e1"/>
+              </marker>
+            </defs>
+          </svg>
+          <div class="node" style="left:16px;top:36px;">
+            <span class="nm"><span class="ic" style="background:#2563eb;">▶</span>开始</span>
+            <span class="tp">start · 接收文书</span>
+          </div>
+          <div class="node" style="left:176px;top:36px;">
+            <span class="nm"><span class="ic" style="background:#7c3aed;">AI</span>内容解析</span>
+            <span class="tp">llm · 提取信息</span>
+          </div>
+          <div class="node" style="left:336px;top:36px;">
+            <span class="nm"><span class="ic" style="background:#f59e0b;">◇</span>材料齐全？</span>
+            <span class="tp">condition · IF/ELSE</span>
+          </div>
+          <div class="node" style="left:336px;top:136px;">
+            <span class="nm"><span class="ic" style="background:#d97706;">人</span>人工确认</span>
+            <span class="tp">human · 表单确认</span>
+          </div>
+          <div class="node err" style="left:496px;top:136px;">
+            <span class="nm"><span class="ic" style="background:#16a34a;">ƒ</span>合并结果</span>
+            <span class="tp">script · 输出参数</span>
+          </div>
+          <div class="node" style="left:656px;top:136px;">
+            <span class="nm"><span class="ic" style="background:#ec4899;">💬</span>回复输出</span>
+            <span class="tp">reply · Markdown</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card chk-card">
+        <div class="chk-head">
+          <b>发布前校验</b>
+          <span class="chk-stats"><span class="st-ok">通过 8</span><span class="st-err">错误 2</span><span class="st-warn">提醒 2</span></span>
+        </div>
+        <div class="chk-body">
+          <div class="chk-sec err">✕ 错误 · 阻断发布</div>
+          <div class="chk-item">
+            <span class="locate">定位</span>
+            <div class="t"><b>合并结果</b>：return 必须是内联对象字面量</div>
+            <div class="d">静态检查器无法解析 return 变量，请改为 return { … }</div>
+          </div>
+          <div class="chk-item">
+            <span class="locate">定位</span>
+            <div class="t"><b>材料齐全？</b>：条件末条分支需留空作为 ELSE</div>
+            <div class="d">最后一条 rules: [] 才是兜底分支</div>
+          </div>
+          <div class="chk-sec warn">△ 提醒 · 可勾选放行</div>
+          <div class="chk-item w">
+            <span class="locate">定位</span>
+            <div class="t"><b>内容解析</b>：输出建议用行分隔格式</div>
+            <div class="d">规避大模型 JSON 输出转义问题（实测最稳）</div>
+          </div>
+          <div class="chk-item w">
+            <span class="locate">定位</span>
+            <div class="t">loop 子流程建议启用 trackLatest</div>
+            <div class="d">避免 versionId 过期导致调用失败</div>
+          </div>
+        </div>
+        <div class="chk-foot">
+          <span class="bx"></span>已了解提醒问题，仍要发布（存在阻断错误时不可用）
+        </div>
+      </div>
+    </div>
+
+    <!-- 操作栏 -->
+    <div class="actions">
+      <span class="info">即将创建：<b>材料脱敏（demo_tm_001）</b> · Chatbot · 6 个节点 · 引用接口 1 个 · 模型「深度求索-32B」</span>
+      <span class="sp"></span>
+      <span class="hint">存在 2 项阻断错误，请先修正或重新生成</span>
+      <button class="btn ghost">重新生成</button>
+      <button class="btn">仅存草稿</button>
+      <button class="btn primary dis">构建并发布</button>
+    </div>
+
+    <!-- 整合映射 -->
+    <div class="sec-title"><span class="bar"></span><h3>七步 → 三步 · 流水线整合</h3><span class="sub">一步一件事：说清楚 → 看清楚 → 跑通了</span></div>
+    <div class="map">
+      <div class="map-card">
+        <div class="num m1">①</div>
+        <h4>定义需求</h4>
+        <div class="from">整合原「1 需求输入 + 2 结构化需求确认」</div>
+        <ul>
+          <li>自然语言描述 + 需求模板快捷填充</li>
+          <li>AI 解析为结构化表单：类型 / 编码 / 输入输出 / 步骤 / 人机交互点</li>
+          <li>全部字段同屏行内可改，确认即下一步</li>
+        </ul>
+      </div>
+      <span class="map-arrow">→</span>
+      <div class="map-card">
+        <div class="num m2">②</div>
+        <h4>审图发布</h4>
+        <div class="from">整合原「3 节点图预览 + 4 静态强校验 + 5 生成与发布」</div>
+        <ul>
+          <li>IR 节点图可视化，节点可点开微调</li>
+          <li>14 项坑清单实时校验，问题定位到节点</li>
+          <li>一键原子完成「创建 → 写 DSL → 发布」</li>
+        </ul>
+      </div>
+      <span class="map-arrow">→</span>
+      <div class="map-card">
+        <div class="num m3">③</div>
+        <h4>验证交付</h4>
+        <div class="from">整合原「6 自动验证 + 7 结果报告」</div>
+        <ul>
+          <li>自动生成测试用例，debug 全流程验证</li>
+          <li>人工节点按默认值自动 resume 续跑</li>
+          <li>跑完即出交付报告：版本 / 输出样例 / 文书核对</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 任务列表 -->
+    <div class="sec-title"><span class="bar"></span><h3>构建任务列表（页签示意）</h3><span class="sub">任务状态流转：草稿 → 需求已确认 → 已发布 → 验证通过 → 已交付</span></div>
+    <div class="list-head">
+      <button class="btn primary">＋ 新建构建</button>
+    </div>
+    <table>
+      <tr><th>状态</th><th>类型</th><th>编码</th><th>名称</th><th>最近动作</th><th>操作</th></tr>
+      <tr><td><span class="tag tag-done">已交付</span></td><td><span class="type-chip">Chatbot</span></td><td>demo_tm_001</td><td>材料脱敏</td><td>验证通过 · 11-20 15:02</td><td><span class="op">查看报告</span></td></tr>
+      <tr><td><span class="tag tag-run">验证中</span></td><td><span class="type-chip">Chatbot</span></td><td>Test01_PXL</td><td>起诉书AI评查</td><td>debug 运行中 · 11-20 10:41</td><td><span class="op">继续</span></td></tr>
+      <tr><td><span class="tag tag-conf">需求已确认</span></td><td><span class="type-chip">WorkFlow</span></td><td>JXJS-QAYS-051AI</td><td>财产刑执行情况AI</td><td>待审图 · 11-19 18:30</td><td><span class="op">继续</span></td></tr>
+      <tr><td><span class="tag tag-draft">草稿</span></td><td><span class="type-chip">Chatbot</span></td><td style="color:#cbd5e1">—</td><td>公文撰写（未命名）</td><td>需求填写中 · 11-19 16:12</td><td><span class="op">继续</span></td></tr>
+    </table>
+
+    <div class="foot-note">FDE 平台 · AgentFlow 构建模块设计稿 v1 · 三步流水线（规划中，未开发）</div>
+  </div>
+</div>
+</body>
+</html>

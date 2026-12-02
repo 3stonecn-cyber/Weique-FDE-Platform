@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FDE 工程师工作平台 · 首页设计稿 v2</title>
+<style>
+  :root {
+    --bg: #0F0E0E;
+    --panel: #161514;
+    --panel-2: #141312;
+    --panel-3: #131211;
+    --line: #2A2827;
+    --line-soft: #232120;
+    --line-strong: #3A3733;
+    --ink: #F2F2F2;
+    --ink-2: #D6D3CE;
+    --sub: #A8A8A8;
+    --mute: #6E6B68;
+    --dim: #5A5754;
+    --gold: #E8C268;
+    --gold-soft: #D9B975;
+    --gold-dim: #8A7440;
+    --ok: #7DD9A6;
+    --err: #E07866;
+    --sans: "Geist", "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    --mono: "Geist Mono", "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-font-smoothing: antialiased; }
+  body {
+    font-family: var(--sans);
+    background: radial-gradient(ellipse 900px 460px at 78% -10%, rgba(232,194,104,.055), transparent 70%), var(--bg);
+    color: var(--ink); font-size: 14px; line-height: 1.5;
+    min-height: 100vh;
+  }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+  /* ===== 顶栏 ===== */
+  .topbar {
+    height: 76px; border-bottom: 1px solid var(--line-soft);
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(15,14,14,.86); backdrop-filter: blur(18px);
+  }
+  .topbar .wrap { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+  .brand { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+  .brand-mark { width: 28px; height: 28px; flex-shrink: 0; }
+  .brand b { display: block; font-size: 15px; font-weight: 600; letter-spacing: .02em; line-height: 1.25; }
+  .brand small { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: .14em; color: var(--mute); margin-top: 3px; }
+  .nav { display: flex; align-items: center; gap: 30px; height: 100%; }
+  .nav a {
+    position: relative; display: flex; align-items: center; height: 100%;
+    color: var(--sub); text-decoration: none; font-size: 13px; white-space: nowrap;
+    transition: color .2s ease;
+  }
+  .nav a:hover { color: var(--ink); }
+  .nav a.active { color: var(--gold); font-weight: 600; }
+  .nav a.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--gold); }
+  .nav a.planned { color: var(--mute); }
+  .top-right { display: flex; align-items: center; gap: 20px; flex-shrink: 0; }
+  .status { display: flex; align-items: center; gap: 9px; font-family: var(--mono); font-size: 10px; letter-spacing: .06em; color: var(--sub); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); flex-shrink: 0; }
+  .cmd { font-family: var(--mono); font-size: 10px; letter-spacing: .05em; color: var(--mute); border: 1px solid var(--line); border-radius: 5px; padding: 5px 9px; background: var(--panel); }
+  .avatar { width: 30px; height: 30px; border-radius: 8px; border: 1px solid #4A3E28; background: #1B1A18; color: var(--gold); display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 10px; letter-spacing: .05em; }
+
+  /* ===== Hero ===== */
+  .hero { display: flex; align-items: center; justify-content: space-between; gap: 72px; padding: 80px 0; }
+  .hero-left { width: 560px; flex-shrink: 0; }
+  .eyebrow { display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 10px; letter-spacing: .14em; color: var(--gold); margin-bottom: 22px; }
+  .eyebrow::before { content: ""; width: 24px; height: 1px; background: var(--gold); }
+  h1 { font-size: 40px; line-height: 1.35; font-weight: 600; letter-spacing: -.012em; }
+  h1 .l2 { color: var(--gold-soft); }
+  .hero-sub { color: var(--sub); font-size: 13px; line-height: 1.75; margin-top: 18px; }
+  .stats { display: flex; gap: 36px; border-top: 1px solid var(--line); margin-top: 30px; padding-top: 22px; }
+  .stat b { display: block; font-family: var(--mono); font-size: 24px; font-weight: 500; letter-spacing: -.02em; color: var(--ink); line-height: 1.25; }
+  .stat b.ok { color: var(--ok); }
+  .stat span { display: block; font-size: 10px; letter-spacing: .04em; color: var(--mute); margin-top: 4px; }
+  .btns { display: flex; gap: 12px; margin-top: 28px; }
+  .btn { border: 0; border-radius: 7px; padding: 12px 20px; font-size: 13px; font-family: inherit; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; transition: all .2s ease; }
+  .btn-primary { background: var(--gold); color: #14120D; font-weight: 600; }
+  .btn-primary:hover { background: #F2D18A; transform: translateY(-1px); }
+  .btn-outline { background: transparent; color: var(--ink-2); border: 1px solid var(--line-strong); }
+  .btn-outline:hover { border-color: var(--gold-dim); color: var(--gold-soft); transform: translateY(-1px); }
+
+  .pipe {
+    width: 520px; flex-shrink: 0; height: 320px;
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px;
+    padding: 28px; display: flex; flex-direction: column; justify-content: space-between;
+    transition: border-color .25s ease;
+  }
+  .pipe:hover { border-color: var(--gold-dim); }
+  .pipe-head { display: flex; align-items: center; justify-content: space-between; font-family: var(--mono); font-size: 10px; letter-spacing: .14em; color: var(--mute); }
+  .live { display: flex; align-items: center; gap: 7px; color: var(--ok); letter-spacing: .1em; }
+  .pipe-svg { width: 100%; height: auto; }
+  .pipe-labels { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 14px; font-family: var(--mono); font-size: 9px; letter-spacing: .08em; color: var(--mute); text-align: center; }
+  .pipe-labels span:last-child { color: var(--gold-soft); font-weight: 500; }
+  .pipe-foot { border-top: 1px solid var(--line); padding-top: 14px; display: flex; align-items: center; justify-content: space-between; font-family: var(--mono); font-size: 10px; letter-spacing: .06em; color: var(--mute); }
+  .pipe-foot .passed { color: var(--ok); font-weight: 500; }
+
+  /* ===== 区块标题 ===== */
+  .sec-head { display: flex; align-items: center; gap: 20px; margin: 0 0 22px; }
+  .sec-head.first { margin-top: 0; }
+  .sec-head .label { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; color: var(--gold-dim); white-space: nowrap; }
+  .sec-head .rule { flex: 1; height: 1px; background: var(--line); }
+  .sec-head .meta { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; color: var(--mute); white-space: nowrap; }
+  .sec-head.system { margin-top: 56px; }
+
+  /* ===== 卡片 ===== */
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 28px; transition: border-color .25s ease, transform .25s ease; }
+  .card:hover { border-color: #3E3A34; }
+  .modules { display: grid; grid-template-columns: 700px 1fr; gap: 20px; align-items: stretch; }
+  .main-card { display: flex; flex-direction: column; gap: 14px; padding: 32px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .card-idx { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; color: var(--gold); }
+  .card-meta { font-family: var(--mono); font-size: 10px; letter-spacing: .05em; color: var(--mute); }
+  .card h2 { font-size: 27px; line-height: 1.35; font-weight: 600; letter-spacing: -.01em; }
+  .card h3 { font-size: 20px; line-height: 1.4; font-weight: 600; }
+  .card-desc { font-size: 13px; line-height: 1.8; color: var(--sub); }
+  .rule-in { height: 1px; background: var(--line); }
+  .records { display: flex; flex-direction: column; }
+  .rec { display: grid; grid-template-columns: 88px 1fr auto; gap: 16px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line-soft); }
+  .rec:last-child { border-bottom: 0; }
+  .rec .t { font-family: var(--mono); font-size: 10px; color: var(--mute); letter-spacing: .03em; }
+  .rec .n { font-size: 13px; color: var(--ink-2); }
+  .rec .s { font-family: var(--mono); font-size: 10px; letter-spacing: .05em; }
+  .ok { color: var(--ok); }
+  .warn { color: var(--gold); }
+  .card-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .links { display: flex; align-items: center; gap: 14px; }
+  .links a { font-size: 12px; text-decoration: none; color: var(--sub); transition: color .2s ease; }
+  .links a:hover { color: var(--gold); }
+  .links a.primary { color: var(--gold); font-weight: 600; }
+  .links .sep { width: 1px; height: 12px; background: var(--line-strong); }
+  .view-all { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; color: var(--mute); text-decoration: none; transition: color .2s ease; }
+  .view-all:hover { color: var(--gold); }
+
+  .pending { border-top: 1px solid var(--line); padding-top: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .pending-head { display: flex; align-items: center; justify-content: space-between; }
+  .pending-head b { font-size: 12px; font-weight: 500; color: var(--sub); }
+  .pending-head span { font-family: var(--mono); font-size: 9px; letter-spacing: .1em; color: var(--mute); }
+  .pending-body { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .pending-num { font-family: var(--mono); font-size: 28px; font-weight: 500; color: var(--gold); letter-spacing: -.04em; }
+  .pending-list { width: 420px; display: flex; flex-direction: column; gap: 8px; font-size: 11px; color: #8C8985; }
+  .pending-note { font-size: 11px; color: var(--mute); }
+
+  .side { display: flex; flex-direction: column; gap: 20px; }
+  .side .card { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 26px; }
+  .side .card-desc { font-size: 12px; }
+  .side .rec { padding: 8px 0; grid-template-columns: 1fr auto; }
+  .side .rec .n { font-size: 12px; }
+  .side .act-link { font-size: 12px; font-weight: 600; color: var(--gold); text-decoration: none; transition: color .2s ease; }
+  .side .act-link:hover { color: #F2D18A; }
+  .card-planned { background: var(--panel-3); border-color: var(--line-soft); }
+  .card-planned .card-idx, .card-planned .card-meta { color: var(--mute); }
+  .card-planned h3 { color: #8C8985; }
+  .card-planned .card-desc { color: var(--mute); }
+  .card-planned .rule-in { background: var(--line-soft); }
+  .ph { font-family: var(--mono); font-size: 10px; letter-spacing: .05em; color: var(--dim); }
+  .planned-note { font-size: 11px; color: var(--dim); }
+
+  /* ===== 系统区 ===== */
+  .system { display: grid; grid-template-columns: 700px 1fr; gap: 20px; align-items: stretch; }
+  .system .card { display: flex; flex-direction: column; }
+  .panel-title { display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; }
+  .panel-title h3 { font-size: 15px; font-weight: 600; }
+  .panel-title a { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; color: var(--gold-dim); text-decoration: none; transition: color .2s ease; }
+  .panel-title a:hover { color: var(--gold); }
+  .env-row { display: grid; grid-template-columns: 118px 1fr auto; gap: 16px; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--line-soft); }
+  .env-row:last-of-type { border-bottom: 0; }
+  .env-name { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+  .env-addr { font-family: var(--mono); font-size: 11px; color: var(--mute); letter-spacing: .02em; }
+  .env-state { font-family: var(--mono); font-size: 10px; letter-spacing: .05em; color: var(--ok); }
+  .env-foot { margin-top: auto; border-top: 1px solid var(--line-soft); padding-top: 14px; display: flex; align-items: center; justify-content: space-between; font-family: var(--mono); font-size: 10px; letter-spacing: .06em; color: var(--mute); }
+  .env-foot .ok { font-weight: 500; letter-spacing: .08em; }
+  .tl-row { display: grid; grid-template-columns: 5px 68px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line-soft); align-items: start; }
+  .tl-row:last-child { border-bottom: 0; }
+  .tl-dot { width: 5px; height: 5px; border-radius: 3px; margin-top: 6px; }
+  .tl-time { font-family: var(--mono); font-size: 10px; line-height: 18px; color: var(--mute); }
+  .tl-text { font-size: 12px; line-height: 19px; color: var(--ink-2); }
+
+  /* ===== 页脚 ===== */
+  footer { max-width: 1200px; margin: 44px auto 0; padding: 0 24px 48px; }
+  .foot-rule { height: 1px; background: var(--line); }
+  .foot-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 24px; font-size: 11px; letter-spacing: .03em; color: var(--mute); }
+
+  @media (max-width: 1280px) {
+    .hero { gap: 40px; }
+    .hero-left { width: 50%; }
+    .pipe { width: 46%; }
+    .modules, .system { grid-template-columns: 1.45fr 1fr; }
+  }
+  @media (max-width: 960px) {
+    .nav { display: none; }
+    .hero { flex-direction: column; align-items: stretch; padding: 56px 0; }
+    .hero-left, .pipe { width: 100%; }
+    .pipe { height: auto; gap: 28px; }
+    .modules, .system { grid-template-columns: 1fr; }
+    .main-card { padding: 26px; }
+    .pending-list { width: auto; }
+    h1 { font-size: 32px; }
+  }
+  @media (max-width: 600px) {
+    .top-right .status, .cmd { display: none; }
+    .stats { gap: 20px; flex-wrap: wrap; }
+    .btns { flex-wrap: wrap; }
+    .pending-body { flex-direction: column; align-items: flex-start; }
+    .pending-list { width: 100%; }
+    .sec-head .meta, .foot-row span:last-child { display: none; }
+    .env-row { grid-template-columns: 1fr auto; }
+    .env-addr { grid-column: 1 / -1; grid-row: 2; }
+  }
+</style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="wrap">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="0.5" y="0.5" width="27" height="27" rx="7" stroke="#E8C268" stroke-opacity="0.5"/>
+          <path d="M8 9h12M8 14h8M8 19h5" stroke="#E8C268" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="19.5" cy="19" r="2" fill="#E8C268"/>
+        </svg>
+        <span><b>FDE 工程师工作平台</b><small>AGENTFLOW ENGINEERING OS</small></span>
+      </div>
+      <nav class="nav">
+        <a class="active" href="#">工作台</a>
+        <a href="#">流程迁移</a>
+        <a href="#">AgentFlow 构建</a>
+        <a class="planned" href="#">提示词版本</a>
+        <a href="#">系统配置</a>
+      </nav>
+      <div class="top-right">
+        <span class="status"><i class="dot"></i>1.0 / 2.0 CONNECTED</span>
+        <span class="cmd">CMD K</span>
+        <span class="avatar">FD</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-left">
+        <div class="eyebrow">ENGINEERING CONSOLE &nbsp;/&nbsp; V1.0</div>
+        <h1>构建、迁移、治理<br><span class="l2">AgentFlow 工作流</span></h1>
+        <p class="hero-sub">智能体 1.0 迁移 · 自然语言构建 · 提示词版本管理 · 全链路自动验证</p>
+        <div class="stats">
+          <div class="stat"><b>12</b><span>次迁移</span></div>
+          <div class="stat"><b>03</b><span>次构建</span></div>
+          <div class="stat"><b>06</b><span>个工作流</span></div>
+          <div class="stat"><b class="ok">OK</b><span>环境健康</span></div>
+        </div>
+        <div class="btns">
+          <a class="btn btn-primary" href="#">新建 AgentFlow 构建</a>
+          <a class="btn btn-outline" href="#">发起流程迁移</a>
+        </div>
+      </div>
+
+      <div class="pipe">
+        <div class="pipe-head">
+          <span>ACTIVE PIPELINE</span>
+          <span class="live"><i class="dot"></i>LIVE</span>
+        </div>
+        <div>
+          <svg class="pipe-svg" viewBox="0 0 456 92" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="流水线链路图">
+            <path d="M80 46H140" stroke="#4A463F" stroke-width="1.2"/><circle cx="110" cy="46" r="2.5" fill="#6E6B68"/>
+            <path d="M196 46H256" stroke="#4A463F" stroke-width="1.2"/><circle cx="226" cy="46" r="2.5" fill="#6E6B68"/>
+            <path d="M312 46H372" stroke="#8A7440" stroke-width="1.2"/><circle cx="342" cy="46" r="2.5" fill="#E8C268"/>
+            <rect x="24" y="18" width="56" height="56" rx="12" fill="#1A1917" stroke="#3A3733"/>
+            <path d="M38 35h28M38 46h21M38 57h14" stroke="#8C8985" stroke-width="1.6" stroke-linecap="round"/>
+            <rect x="140" y="18" width="56" height="56" rx="12" fill="#1A1917" stroke="#3A3733"/>
+            <path d="M154 36v20M154 36l14 10M154 56l14-10" stroke="#8C8985" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="256" y="18" width="56" height="56" rx="12" fill="#1A1917" stroke="#3A3733"/>
+            <circle cx="284" cy="46" r="11" stroke="#8C8985" stroke-width="1.5"/><circle cx="284" cy="46" r="3.5" fill="#8C8985"/>
+            <rect x="372" y="18" width="56" height="56" rx="12" fill="#221E17" stroke="#8A7440"/>
+            <path d="M387 46l7 7 13-15" stroke="#E8C268" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="pipe-labels"><span>1.0 SOURCE</span><span>MIGRATE</span><span>BUILD</span><span>VERIFY</span></div>
+        </div>
+        <div class="pipe-foot">
+          <span>LAST RUN &nbsp;11-20 09:12</span>
+          <span class="passed">4 / 4 PASSED</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模块区 -->
+    <div class="sec-head first">
+      <span class="label">01 &nbsp;/&nbsp; MODULES</span>
+      <span class="rule"></span>
+      <span class="meta">2 ACTIVE &nbsp;·&nbsp; 1 PLANNED</span>
+    </div>
+
+    <section class="modules">
+      <article class="card main-card">
+        <div class="card-head">
+          <span class="card-idx">01 &nbsp; MIGRATION</span>
+          <span class="card-meta">LEGACY 1.0 &nbsp;/&nbsp; AGENTFLOW 2.0</span>
+        </div>
+        <h2>流程迁移</h2>
+        <p class="card-desc">把智能体 1.0 的流程迁移到 AgentFlow。普通模式四步向导快速完成，专业模式对全流程逐节点管控，读回校验留痕。</p>
+        <div class="rule-in"></div>
+        <div class="records">
+          <div class="rec"><span class="t">11-19 18:55</span><span class="n">JAK00 维语对话翻译</span><span class="s ok">成功</span></div>
+          <div class="rec"><span class="t">11-19 17:40</span><span class="n">JC_JB_022 基础信息</span><span class="s warn">需补全 2</span></div>
+          <div class="rec"><span class="t">11-18 14:20</span><span class="n">JAK01 意图识别分流</span><span class="s ok">成功</span></div>
+        </div>
+        <div class="card-actions">
+          <div class="links">
+            <a class="primary" href="#">普通模式</a><span class="sep"></span><a href="#">专业模式</a>
+          </div>
+          <a class="view-all" href="#">VIEW ALL RECORDS</a>
+        </div>
+        <div class="pending">
+          <div class="pending-head"><b>待补全项</b><span>PENDING FIXES</span></div>
+          <div class="pending-body">
+            <span class="pending-num">02</span>
+            <div class="pending-list">
+              <span>1 &nbsp;接口降级 &nbsp;&nbsp;·&nbsp;&nbsp; JC_JB_022</span>
+              <span>1 &nbsp;残留变量 &nbsp;&nbsp;·&nbsp;&nbsp; JC_JB_022</span>
+            </div>
+          </div>
+          <p class="pending-note">迁移读回校验后自动标记，可逐项定位与补全。</p>
+        </div>
+      </article>
+
+      <div class="side">
+        <article class="card">
+          <div class="card-head">
+            <span class="card-idx">02 &nbsp; BUILD</span>
+            <span class="card-meta ok">ACTIVE</span>
+          </div>
+          <h3>AgentFlow 构建</h3>
+          <p class="card-desc">自然语言描述业务需求，自动生成可运行工作流，全链路校验与验证，全程可干预。</p>
+          <div class="rule-in"></div>
+          <div class="records">
+            <div class="rec"><span class="n">材料脱敏（Chatbot）</span><span class="s ok">验证通过</span></div>
+            <div class="rec"><span class="n">起诉书 AI 评查</span><span class="s warn">构建中</span></div>
+          </div>
+          <a class="act-link" href="#">新建构建</a>
+        </article>
+
+        <article class="card card-planned">
+          <div class="card-head">
+            <span class="card-idx">03 &nbsp; PROMPT VERSIONING</span>
+            <span class="card-meta">PLANNED</span>
+          </div>
+          <h3>提示词版本管理</h3>
+          <p class="card-desc">工作流提示词版本快照、差异对比、一键回滚与发布记录，让每次调整都有据可查。</p>
+          <div class="rule-in"></div>
+          <span class="ph">SNAPSHOT &nbsp;&nbsp;/&nbsp;&nbsp; DIFF &nbsp;&nbsp;/&nbsp;&nbsp; ROLLBACK</span>
+          <span class="planned-note">敬请期待</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- 系统区 -->
+    <div class="sec-head system">
+      <span class="label">02 &nbsp;/&nbsp; SYSTEM</span>
+      <span class="rule"></span>
+      <span class="meta">ENVIRONMENT &nbsp;·&nbsp; ACTIVITY</span>
+    </div>
+
+    <section class="system">
+      <article class="card">
+        <div class="panel-title"><h3>环境健康</h3><a href="#">REFRESH</a></div>
+        <div class="rule-in"></div>
+        <div class="env-row"><span class="env-name">智能体 1.0</span><span class="env-addr">192.168.1.117:27010</span><span class="env-state">已登录 admin</span></div>
+        <div class="env-row"><span class="env-name">AgentFlow 2.0</span><span class="env-addr">192.168.1.117:1881</span><span class="env-state">已登录 admin</span></div>
+        <div class="env-row"><span class="env-name">密钥与会话</span><span class="env-addr">AES-256-GCM · 密钥文件已就绪</span><span class="env-state">正常</span></div>
+        <div class="env-foot"><span class="ok">3 / 3 HEALTHY</span><span>LAST CHECK &nbsp; 11-20 09:12</span></div>
+      </article>
+
+      <article class="card">
+        <div class="panel-title"><h3>最近动态</h3><a href="#">VIEW ALL</a></div>
+        <div class="rule-in"></div>
+        <div class="tl-row"><i class="tl-dot" style="background:#E8C268"></i><span class="tl-time">11-20 09:12</span><span class="tl-text">构建「材料脱敏」验证通过，工作流 2122968024060440577 已发布</span></div>
+        <div class="tl-row"><i class="tl-dot" style="background:#7DD9A6"></i><span class="tl-time">11-19 18:55</span><span class="tl-text">迁移完成：JAK00 维语对话翻译，读回校验通过</span></div>
+        <div class="tl-row"><i class="tl-dot" style="background:#E8C268"></i><span class="tl-time">11-19 17:40</span><span class="tl-text">迁移完成：JC_JB_022，有 2 项需补全（1 个接口降级、1 个残留变量）</span></div>
+        <div class="tl-row"><i class="tl-dot" style="background:#E07866"></i><span class="tl-time">11-19 10:26</span><span class="tl-text">环境告警：1.0 连接中断后已恢复（持续 3 分钟）</span></div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot-rule"></div>
+    <div class="foot-row">
+      <span>FDE 工程师工作平台 &nbsp;·&nbsp; 设计稿 v2.0 &nbsp;·&nbsp; 2026-11-20</span>
+      <span>普通模式 &nbsp;·&nbsp; 专业模式 &nbsp;·&nbsp; 构建 &nbsp;·&nbsp; 版本管理 &nbsp;·&nbsp; 审计</span>
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+:root{--bg:#f6f7fb;--cd:#fff;--bd:#e4e9f2;--tx:#1a2230;--mu:#6b7686;--pri:#7c3aed;--soft:#f3efff;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:12.5px/1.5 -apple-system,"PingFang SC",sans-serif;padding:10px}
+.app{display:grid;grid-template-columns:206px 292px minmax(0,1fr);gap:9px;height:calc(100vh - 24px);min-height:640px}
+.col{background:var(--cd);border:1px solid var(--bd);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+.ch{padding:8px 11px;border-bottom:1px solid var(--bd);background:#fbfcff;font-size:11px;font-weight:700;color:#475569;display:flex;align-items:center;flex:0 0 auto}
+.ch .cnt{margin-left:auto;font-weight:400;color:var(--mu);font-size:10px}
+.sc{overflow-y:auto;flex:1;min-height:0}.sc::-webkit-scrollbar{width:7px}.sc::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:7px}
+.fi{display:flex;align-items:center;gap:6px;padding:7px 11px;font-size:11.5px;cursor:pointer;border-left:3px solid transparent}
+.fi:hover{background:#f5f7ff}.fi.on{background:var(--soft);border-left-color:var(--pri);font-weight:650;color:#5b21b6}
+.fi .c{margin-left:auto;font-size:10px;color:var(--mu);background:#f1f5f9;border-radius:9px;padding:0 6px}
+.srch{padding:7px 9px;border-bottom:1px solid var(--bd);flex:0 0 auto;background:#fff}
+.srch input{width:100%;height:28px;border:1px solid var(--bd);border-radius:7px;padding:0 9px;font-size:11.5px;font-family:inherit}
+.wf{padding:8px 11px;border-bottom:1px solid #f4f6fa;cursor:pointer;border-left:3px solid transparent}
+.wf:hover{background:#f9fbff}.wf.on{background:var(--soft);border-left-color:var(--pri)}
+.wf .t{font-size:12px;font-weight:650;line-height:1.35}
+.wf .m{font-size:10px;color:var(--mu);margin-top:2px;display:flex;gap:5px}
+.wf .b{font-size:9.5px;padding:0 5px;border-radius:3px;background:#f1f5f9;color:#475569;font-weight:700}
+/* 右详情 */
+.det{display:flex;flex-direction:column;min-height:0}
+.dh{display:flex;align-items:flex-start;gap:8px;padding:9px 13px;border-bottom:1px solid var(--bd);flex:0 0 auto}
+.dh h3{margin:0;font-size:13.5px;font-weight:750}
+.dh .sub{font-size:10.5px;color:var(--mu);margin-top:1px}
+.acts{margin-left:auto;display:flex;gap:6px}
+.btn{height:24px;padding:0 9px;border:1px solid var(--bd);border-radius:6px;background:#fff;font-size:10.5px;font-weight:650;cursor:pointer;font-family:inherit;color:#475569}
+.btn.pri{background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff;border-color:transparent}
+/* ① 版本卡：恢复大卡（vN / System / User / 节点·时间·作者） */
+.vstrip{padding:9px 12px;border-bottom:1px solid var(--bd);flex:0 0 auto;background:#fcfdff}
+.vsh{font-size:9.5px;font-weight:700;color:#94a3b8;letter-spacing:.3px;margin-bottom:6px;display:flex}
+.vsh span:last-child{margin-left:auto;font-weight:400}
+.vrow{display:flex;gap:7px;overflow-x:auto;padding-bottom:3px}
+.vrow::-webkit-scrollbar{height:7px}.vrow::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:7px}
+.vcard{flex:0 0 auto;min-width:132px;border:1px solid var(--bd);background:var(--bg);border-radius:10px;padding:7px 9px 8px;cursor:pointer;font-family:inherit;text-align:left;display:flex;flex-direction:column;gap:3px;transition:.12s}
+.vcard:hover{border-color:#c4b5fd;box-shadow:0 2px 8px rgba(15,23,42,.07)}
+.vcard.on{background:var(--soft);border-color:var(--pri);box-shadow:0 0 0 1px var(--pri) inset}
+.vcard .vt{display:flex;align-items:center;gap:5px}
+.vcard .vn{font-size:13px;font-weight:800;color:var(--pri)}
+.vcard .chg{margin-left:auto;font-size:8.5px;font-weight:800;padding:0 5px;border-radius:9px;background:#fef3c7;color:#b45309}
+.vcard .rl{display:flex;align-items:center;gap:4px;font-size:10px;color:#64748b;font-weight:600}
+.vcard .rd{width:5px;height:5px;border-radius:50%;background:#cbd5e1}
+.vcard .rd.s{background:#a78bfa}.vcard .rd.u{background:#60a5fa}
+.vcard .rd.m{background:#f59e0b}
+.vcard .ft{display:flex;align-items:center;gap:5px;font-size:9px;color:#94a3b8;margin-top:1px}
+.vcard .who{margin-left:auto;font-size:9px;font-weight:800;color:#4338ca;background:#eef2ff;border:1px solid #c7d2fe;border-radius:9px;padding:0 6px;display:inline-flex;align-items:center;gap:3px}
+.vcard .who:before{content:'';width:4px;height:4px;border-radius:50%;background:#4f46e5}
+/* ② 版本选择：只显示版本号 */
+.cmp{padding:7px 12px;border-bottom:1px solid var(--bd);flex:0 0 auto;background:#fafbff;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cmp .lb{color:#94a3b8;font-weight:700;font-size:9.5px}
+.cmp select{height:25px;border:1px solid var(--bd);border-radius:6px;font-size:11px;font-family:inherit;padding:0 6px;background:#fff;font-weight:700;color:#3730a3}
+.cmp .ar{color:#94a3b8;font-size:11px}
+.sc2{font-size:9.5px;padding:1px 6px;border-radius:9px;font-weight:700}
+.sc2.m{background:#fef3c7;color:#b45309}.sc2.a{background:#dcfce7;color:#15803d}.sc2.u{background:#f1f5f9;color:#64748b}
+.vtabs{margin-left:auto;display:inline-flex;border:1px solid var(--bd);border-radius:7px;overflow:hidden}
+.vtab{border:none;background:#fff;padding:3px 10px;font-size:10.5px;font-weight:650;color:#64748b;cursor:pointer;font-family:inherit;border-right:1px solid var(--bd)}
+.vtab:last-child{border-right:none}.vtab.on{background:var(--soft);color:#5b21b6}
+/* ③ 节点横排 */
+.nodes{padding:6px 12px;border-bottom:1px solid var(--bd);flex:0 0 auto;display:flex;gap:5px;overflow-x:auto;background:#fff}
+.nd{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid var(--bd);border-radius:7px;background:#fff;cursor:pointer;font-family:inherit;font-size:11px;font-weight:650}
+.nd:hover{border-color:#c4b5fd}.nd.on{border-color:var(--pri);background:var(--soft);color:#5b21b6}
+.nd .d{width:5px;height:5px;border-radius:50%;background:#cbd5e1}.nd .d.m{background:#f59e0b}.nd .d.n{background:#22c55e}
+.nd .mi{font-size:8px;padding:0 3px;border-radius:2px;font-weight:800}
+.mi-s{background:#ede9fe;color:#6d28d9}.mi-u{background:#dbeafe;color:#1d4ed8}
+/* ④ 提示词 + 复制按钮移至标题行右侧（易点） */
+.pb{flex:1;overflow-y:auto;min-height:0;padding:9px 13px}.pb::-webkit-scrollbar{width:7px}.pb::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:7px}
+.ph2{display:flex;align-items:center;gap:7px;margin-bottom:8px;flex-wrap:wrap}
+.ph2 .nm{font-size:12.5px;font-weight:750}
+.pill{font-size:9px;font-weight:800;padding:1px 7px;border-radius:4px}
+.pill.s{background:#ede9fe;color:#6d28d9}.pill.u{background:#dbeafe;color:#1d4ed8}
+.pill.c{background:#fef3c7;color:#b45309;border-radius:9px}
+.pill.same{background:#f1f5f9;color:#64748b;border-radius:9px}
+/* 复制按钮：标题行右侧，主+下拉 */
+.copywrap{margin-left:auto;display:inline-flex;border-radius:7px;overflow:hidden;box-shadow:0 2px 8px -3px rgba(79,70,229,.5)}
+.copywrap button{border:none;background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff;font-family:inherit;font-size:10.5px;font-weight:700;padding:4px 10px;cursor:pointer}
+.copywrap button.c{border-left:1px solid rgba(255,255,255,.32);padding:4px 6px;font-size:8px}
+.seg{border:1px solid var(--bd);border-radius:9px;overflow:hidden}
+.seg-h{display:flex;align-items:center;padding:5px 10px;background:#fafbff;border-bottom:1px solid var(--bd);font-size:10px;font-weight:750;color:#475569}
+.seg-h .len{margin-left:auto;font-weight:400;color:#94a3b8;font-size:9.5px}
+.seg-h .fl{margin-left:8px;display:inline-flex;align-items:center;gap:4px;font-weight:600;color:#64748b;font-size:9.5px}
+.sw{width:20px;height:11px;border-radius:9px;background:#cbd5e1;position:relative}
+.sw.on{background:#16a34a}.sw:after{content:'';position:absolute;top:1.5px;left:1.5px;width:8px;height:8px;border-radius:50%;background:#fff}
+.sw.on:after{left:10.5px}
+.dl{display:flex;align-items:stretch;font-family:var(--mono);font-size:10.5px;line-height:1.68;border-bottom:1px solid #f6f8fc}
+.dl:last-child{border-bottom:none}
+.dl .ln{flex:0 0 26px;text-align:right;padding-right:5px;font-size:9px;color:#c2ccda;user-select:none;display:flex;align-items:center;justify-content:flex-end}
+.dl .tx{flex:1;padding:0 8px}
+.dl.add{background:#f7fef9;border-left:3px solid #22c55e}.dl.add .tx{color:#14532d}
+.dl.del{background:#fff8f8;border-left:3px solid #ef4444}.dl.del .tx{color:#7f1d1d;text-decoration:line-through;text-decoration-color:rgba(220,38,38,.3)}
+.dl.same{border-left:3px solid transparent}
+.lt{flex:0 0 auto;align-self:center;margin-right:6px;font-family:-apple-system,sans-serif;font-size:8px;font-weight:800;padding:0 4px;border-radius:2px;line-height:13px}
+.lt.a{background:#d1fae5;color:#047857}.lt.d{background:#fee2e2;color:#b91c1c}
+</style></head><body>
+<div class="app">
+  <div class="col"><div class="ch">文件夹<span class="cnt">280</span></div><div class="sc">
+    <div class="fi on">📂 全部工作流<span class="c">280</span></div>
+    <div class="fi">📁 未分组<span class="c">23</span></div>
+    <div class="fi">📁 假释-证据审查<span class="c">19</span></div>
+    <div class="fi">📁 案件基本信息<span class="c">0</span></div>
+    <div class="fi">📁 案卡<span class="c">10</span></div>
+    <div class="fi">📁 行政<span class="c">2</span></div>
+    <div class="fi">📁 减刑假释-全案要素<span class="c">139</span></div>
+    <div class="fi">📁 执行<span class="c">1</span></div>
+    <div class="fi">📁 审查意见<span class="c">1</span></div>
+    <div class="fi">📁 行刑反向衔接<span class="c">23</span></div>
+    <div class="fi">📁 证据审查-裁定审查<span class="c">3</span></div>
+    <div class="fi">📁 减刑-证据审查<span class="c">29</span></div>
+    <div class="fi">📁 执行机关意见<span class="c">2</span></div>
+    <div class="fi">📁 天津-民事<span class="c">23</span></div>
+    <div class="fi">📁 刑事<span class="c">1</span></div>
+  </div></div>
+  <div class="col"><div class="ch">工作流<span class="cnt">280 条</span></div>
+    <div class="srch"><input placeholder="搜索工作流名称 / 编号"></div>
+    <div class="sc">
+      <div class="wf"><div class="t">1.1 审查提请假释罪犯是否属于不得假释</div><div class="m"><span class="b">2 版本</span><span class="b">1 LLM</span><span>11-28</span></div></div>
+      <div class="wf"><div class="t">1.1 审查法院作出减裁定后是否七日内</div><div class="m"><span class="b">3 版本</span><span class="b">1 LLM</span><span>11-28</span></div></div>
+      <div class="wf"><div class="t">1.1 审查罪犯服刑期间具体表现</div><div class="m"><span class="b">13 版本</span><span class="b">1 LLM</span><span>11-28</span></div></div>
+      <div class="wf"><div class="t">1.2 审查法院是否采纳检察机关的意见</div><div class="m"><span class="b">3 版本</span><span class="b">1 LLM</span><span>11-28</span></div></div>
+      <div class="wf"><div class="t">1.3 审查拟提请减刑建议书/征求意见函</div><div class="m"><span class="b">2 版本</span><span class="b">1 LLM</span><span>11-28</span></div></div>
+      <div class="wf on"><div class="t">争议焦点审查</div><div class="m"><span class="b">12 版本</span><span class="b">4 LLM</span><span>11-28</span></div></div>
+      <div class="wf"><div class="t">减刑征求意见反馈函</div><div class="m"><span class="b">6 版本</span><span class="b">5 LLM</span><span>11-28</span></div></div>
+      <div class="wf"><div class="t">起诉书AI评查</div><div class="m"><span class="b">26 版本</span><span class="b">1 LLM</span><span>11-16</span></div></div>
+    </div>
+  </div>
+  <div class="col det">
+    <div class="dh"><div><h3>争议焦点审查</h3><div class="sub">zyjdsc · 12 版本 · 4 LLM 节点 · 88 条提示词</div></div>
+      <div class="acts"><button class="btn">重新采集</button><button class="btn">检查画布</button></div></div>
+
+    <!-- ① 版本卡（大卡样式恢复） -->
+    <div class="vstrip">
+      <div class="vsh"><span>版本（12）· 点击切换</span><span>v12 为最新</span></div>
+      <div class="vrow">
+        <button class="vcard on"><div class="vt"><span class="vn">v12</span></div>
+          <div class="rl"><span class="rd s"></span>System</div><div class="rl"><span class="rd u"></span>User</div>
+          <div class="ft"><span>4 节点 · 11-28 15:55</span><span class="who">葛欣怡</span></div></button>
+        <button class="vcard"><div class="vt"><span class="vn">v11</span></div>
+          <div class="rl"><span class="rd s"></span>System</div><div class="rl"><span class="rd u"></span>User</div>
+          <div class="ft"><span>4 节点 · 11-28 15:44</span><span class="who">admin</span></div></button>
+        <button class="vcard"><div class="vt"><span class="vn">v10</span><span class="chg">改4</span></div>
+          <div class="rl"><span class="rd m"></span>System</div><div class="rl"><span class="rd m"></span>User</div>
+          <div class="ft"><span>4 节点 · 11-28 15:17</span><span class="who">admin</span></div></button>
+        <button class="vcard"><div class="vt"><span class="vn">v9</span><span class="chg">改4</span></div>
+          <div class="rl"><span class="rd m"></span>System</div><div class="rl"><span class="rd m"></span>User</div>
+          <div class="ft"><span>4 节点 · 11-28 15:12</span><span class="who">admin</span></div></button>
+        <button class="vcard"><div class="vt"><span class="vn">v8</span><span class="chg">改4</span></div>
+          <div class="rl"><span class="rd m"></span>System</div><div class="rl"><span class="rd m"></span>User</div>
+          <div class="ft"><span>4 节点 · 11-28 14:56</span><span class="who">admin</span></div></button>
+        <button class="vcard"><div class="vt"><span class="vn">v1</span></div>
+          <div class="rl"><span class="rd s"></span>System</div><div class="rl"><span class="rd u"></span>User</div>
+          <div class="ft"><span>4 节点 · 11-10 11:37</span><span class="who">admin</span></div></button>
+      </div>
+    </div>
+
+    <!-- ② 版本选择：只版本号 -->
+    <div class="cmp"><span class="lb">对比</span>
+      <select><option>v1</option><option>v2</option><option>v8</option></select>
+      <span class="ar">→</span>
+      <select><option>v12</option><option>v11</option><option>v10</option></select>
+      <span class="sc2 m">修改 4</span><span class="sc2 a">新增 0</span><span class="sc2 u">未变 4</span>
+      <span class="vtabs"><button class="vtab">统一</button><button class="vtab on">差异</button><button class="vtab">并排</button></span>
+    </div>
+
+    <!-- ③ 节点横排 -->
+    <div class="nodes">
+      <button class="nd on"><span class="d m"></span>审查焦点组A<span class="mi mi-s">S</span><span class="mi mi-u">U</span></button>
+      <button class="nd"><span class="d m"></span>审查焦点组B<span class="mi mi-s">S</span><span class="mi mi-u">U</span></button>
+      <button class="nd"><span class="d"></span>审查焦点组C<span class="mi mi-s">S</span><span class="mi mi-u">U</span></button>
+      <button class="nd"><span class="d"></span>审查焦点组D<span class="mi mi-s">S</span><span class="mi mi-u">U</span></button>
+    </div>
+
+    <!-- ④ 提示词：复制按钮在标题行右侧 -->
+    <div class="pb">
+      <div class="ph2"><span class="nm">审查焦点组A</span><span class="pill s">SYSTEM</span><span class="pill c">已修改 +12 −8</span>
+        <div class="copywrap"><button>复制提示词</button><button class="c">▾</button></div></div>
+      <div class="seg">
+        <div class="seg-h">差异对比 · v1 → v12
+          <span class="fl"><i class="sw on"></i>行号</span><span class="fl"><i class="sw on"></i>标记</span>
+          <span class="len">96 行 · 变更 20 行</span></div>
+        <div class="dl same"><span class="ln">5</span><span class="tx">你是检察机关起诉书评查专家。起诉书是检察院对外发布的权威法律文书。</span></div>
+        <div class="dl del"><span class="ln">8</span><span class="tx">7. 无需输出标题，禁止输出 markdown 格式，禁止生成空行</span><span class="lt d">v1</span></div>
+        <div class="dl add"><span class="ln">8</span><span class="tx">7. 无需输出标题，禁止输出 markdown 格式，禁止生成空行；每段首行缩进两个字符</span><span class="lt a">v12</span></div>
+        <div class="dl same"><span class="ln">9</span><span class="tx">**【输出示例（参考）】**</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body></html>

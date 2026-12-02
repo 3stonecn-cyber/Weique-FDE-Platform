@@ -1,0 +1,111 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+:root{--bg:#f7f8fb;--card:#fff;--border:#e3e8f0;--text:#1f2733;--muted:#6b7686;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px/1.5 -apple-system,"PingFang SC",sans-serif;padding:14px 18px}
+.title{font-size:15px;font-weight:700;margin:0 0 3px}
+.sub{font-size:11.5px;color:var(--muted);margin:0 0 12px}
+.opt{margin-bottom:16px;background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.opt-h{display:flex;align-items:center;gap:9px;padding:9px 13px;border-bottom:1px solid var(--border);background:#fafbff}
+.opt-no{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:800;background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff}
+.opt-h b{font-size:12.5px}
+.opt-h .tagline{font-size:10.5px;padding:1px 7px;border-radius:999px;background:#eef2ff;color:#4338ca;font-weight:650}
+.opt-h .note{margin-left:auto;font-size:10.5px;color:var(--muted)}
+.wrap{padding:10px 12px}
+/* 共用行样式 */
+.ln{display:flex;align-items:stretch;font-family:var(--mono);font-size:11.5px;line-height:1.7;border-bottom:1px solid #f4f6fa}
+.ln:last-child{border-bottom:none}
+.lnnum{flex:0 0 34px;text-align:right;padding:0 5px;font-size:10px;color:#c2ccda;background:#fafbfd;user-select:none;display:flex;align-items:center;justify-content:flex-end}
+.lnnum.to{border-right:1px solid #eef2f7}
+.mark{flex:0 0 18px;display:flex;justify-content:center;align-items:center;font-weight:800;user-select:none}
+.body{flex:1;padding:1px 9px;white-space:pre-wrap;word-break:break-word}
+.same{background:#fff}.same .mark{color:#cbd5e1}
+.add{background:#f0fdf4}.add .mark{color:#15803d}
+.add .body{color:#14532d}
+.del{background:#fef2f2}.del .mark{color:#b91c1c}
+.del .body{color:#7f1d1d;text-decoration:line-through;text-decoration-color:rgba(185,28,28,.35)}
+.del .lnnum{background:#fef2f2}
+/* 方案1：行末独立列 */
+.p1 .tagcol{flex:0 0 76px;display:flex;align-items:center;justify-content:center;border-left:1px solid #eef2f7;user-select:none;background:#fafbfd}
+.p1 .tag{font-family:-apple-system,"PingFang SC",sans-serif;font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:4px;white-space:nowrap}
+.t-add{background:#dcfce7;color:#15803d;border:1px solid #86efac}
+.t-del{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5}
+.t-same{background:#f1f5f9;color:#94a3b8;border:1px solid #e2e8f0}
+.p1 .add{border-left:4px solid #22c55e}
+.p1 .del{border-left:4px solid #ef4444}
+/* 方案2：行首最左侧 */
+.p2 .tcol{flex:0 0 74px;display:flex;align-items:center;justify-content:center;border-right:1px solid #eef2f7;user-select:none;background:#fafbfd;order:-1}
+.p2 .tag{font-family:-apple-system,"PingFang SC",sans-serif;font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:4px;white-space:nowrap}
+/* 方案3：悬浮行上方 */
+.p3{position:relative}
+.p3left{position:relative;padding-left:0}
+.floattag{position:absolute;left:4px;top:-8px;font-family:-apple-system,"PingFang SC",sans-serif;font-size:9px;font-weight:800;padding:0 6px;border-radius:999px;z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+/* 复制按钮 */
+.copybtn{font-family:-apple-system,"PingFang SC",sans-serif;font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;border:1px solid #c7d2fe;background:#eef2ff;color:#4338ca;cursor:pointer;margin-left:auto;margin-right:6px;flex:0 0 auto;align-self:center;user-select:none}
+.copybar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#fafbff;border-bottom:1px solid var(--border);font-size:11px;color:var(--muted)}
+.toggle{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:#475569}
+.sw{width:28px;height:15px;border-radius:999px;background:#cbd5e1;position:relative}
+.sw.on{background:#16a34a}
+.sw:after{content:'';position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#fff}
+.sw.on:after{left:15px}
+.hint{font-size:10.5px;color:var(--muted);padding:6px 12px 9px;background:#fafbff;border-top:1px solid #f4f6fa}
+code{font-family:var(--mono);background:#eef2ff;padding:0 3px;border-radius:3px;font-size:10.5px}
+</style></head><body>
+
+<div class="title">版本对比·类型标签方案（三选一）</div>
+<div class="sub">同一段差异：v5 第 13 行被删除，v6 第 14 行新增。三个方案的标签位置不同，行号/符号/标签均不可选中，只有提示词正文可复制。</div>
+
+<!-- 方案1 -->
+<div class="opt">
+  <div class="opt-h"><span class="opt-no">1</span><b>标签在行末右侧独立列</b><span class="tagline">推荐</span>
+    <span class="note">竖线硬隔断 · 不干扰阅读正文</span></div>
+  <div class="copybar">
+    <span class="toggle"><span class="sw on"></span>显示行号</span>
+    <span class="toggle"><span class="sw on"></span>显示类型标签</span>
+    <span style="margin-left:auto" class="copybtn">复制本段正文</span>
+  </div>
+  <div class="wrap p1">
+    <div class="ln same"><span class="lnnum">12</span><span class="lnnum to">13</span><span class="mark"> </span><span class="body">6. **语言精炼客观**：使用检察文书惯用的客观叙述语态。</span><span class="tagcol"><span class="tag t-same">未变</span></span></div>
+    <div class="ln del"><span class="lnnum">13</span><span class="lnnum to"></span><span class="mark">−</span><span class="body">7. 无需输出标题，输出结果禁止输出markdown格式，禁止生成空行</span><span class="tagcol"><span class="tag t-del">删除 · v5</span></span></div>
+    <div class="ln add"><span class="lnnum"></span><span class="lnnum to">14</span><span class="mark">+</span><span class="body">7. 无需输出标题，输出结果禁止输出markdown格式，禁止生成空行，注意每段首行缩进2字符</span><span class="tagcol"><span class="tag t-add">新增 · v6</span></span></div>
+    <div class="ln same"><span class="lnnum">14</span><span class="lnnum to">15</span><span class="mark"> </span><span class="body">**输出示例（参考）**：</span><span class="tagcol"><span class="tag t-same">未变</span></span></div>
+  </div>
+  <div class="hint">复制结果：<code>7. 无需输出标题，输出结果禁止输出markdown格式，禁止生成空行，注意每段首行缩进2字符</code>（不含行号 / ± / 标签）</div>
+</div>
+
+<!-- 方案2 -->
+<div class="opt">
+  <div class="opt-h"><span class="opt-no">2</span><b>标签在行首最左侧</b>
+    <span class="note">先看到类型再看内容 · 略挤占正文宽度</span></div>
+  <div class="copybar">
+    <span class="toggle"><span class="sw on"></span>显示行号</span>
+    <span class="toggle"><span class="sw on"></span>显示类型标签</span>
+    <span style="margin-left:auto" class="copybtn">复制本段正文</span>
+  </div>
+  <div class="wrap p2">
+    <div class="ln same"><span class="tcol"><span class="tag t-same">未变</span></span><span class="lnnum">12</span><span class="lnnum to">13</span><span class="mark"> </span><span class="body">6. **语言精炼客观**：使用检察文书惯用的客观叙述语态。</span></div>
+    <div class="ln del"><span class="tcol"><span class="tag t-del">删除 · v5</span></span><span class="lnnum">13</span><span class="lnnum to"></span><span class="mark">−</span><span class="body">7. 无需输出标题，输出结果禁止输出markdown格式，禁止生成空行</span></div>
+    <div class="ln add"><span class="tcol"><span class="tag t-add">新增 · v6</span></span><span class="lnnum"></span><span class="lnnum to">14</span><span class="mark">+</span><span class="body">7. 无需输出标题，输出结果禁止输出markdown格式，禁止生成空行，注意每段首行缩进2字符</span></div>
+    <div class="ln same"><span class="tcol"><span class="tag t-same">未变</span></span><span class="lnnum">14</span><span class="lnnum to">15</span><span class="mark"> </span><span class="body">**输出示例（参考）**：</span></div>
+  </div>
+  <div class="hint">行首顺序：类型 → 行号 → 符号 → 正文。宽屏可读性好，窄屏时正文被压缩。</div>
+</div>
+
+<!-- 方案3 -->
+<div class="opt">
+  <div class="opt-h"><span class="opt-no">3</span><b>标签悬浮在行上方（气泡）</b>
+    <span class="note">最省横向空间 · 密集差异时略花</span></div>
+  <div class="copybar">
+    <span class="toggle"><span class="sw on"></span>显示行号</span>
+    <span class="toggle"><span class="sw on"></span>显示类型标签</span>
+    <span style="margin-left:auto" class="copybtn">复制本段正文</span>
+  </div>
+  <div class="wrap p3">
+    <div class="ln same"><span class="lnnum">12</span><span class="lnnum to">13</span><span class="mark"> </span><span class="body">6. **语言精炼客观**：使用检察文书惯用的客观叙述语态。</span></div>
+    <div class="ln del p3left" style="margin-top:5px"><span class="floattag" style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5">删除 · v5</span><span class="lnnum">13</span><span class="lnnum to"></span><span class="mark">−</span><span class="body">7. 无需输出标题，输出结果禁止输出markdown格式，禁止生成空行</span></div>
+    <div class="ln add p3left" style="margin-top:8px"><span class="floattag" style="background:#dcfce7;color:#15803d;border:1px solid #86efac">新增 · v6</span><span class="lnnum"></span><span class="lnnum to">14</span><span class="mark">+</span><span class="body">7. 无需输出标题，输出结果禁止输出markdown格式，禁止生成空行，注意每段首行缩进2字符</span></div>
+    <div class="ln same" style="margin-top:6px"><span class="lnnum">14</span><span class="lnnum to">15</span><span class="mark"> </span><span class="body">**输出示例（参考）**：</span></div>
+  </div>
+  <div class="hint">气泡浮在行的左上方，正文获得完整宽度；连续多行都有变化时，气泡会显得密集。</div>
+</div>
+
+</body></html>

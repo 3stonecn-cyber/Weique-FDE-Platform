@@ -1,0 +1,181 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><style>
+body{margin:0;background:#eef1f7;font:12px/1.5 -apple-system,"PingFang SC",sans-serif;padding:12px}
+h2{font-size:13.5px;margin:0 0 3px}
+.desc{font-size:10.5px;color:#6b7686;margin:0 0 8px}
+.item{background:#fff;border:1px solid #e4e9f2;border-radius:11px;overflow:hidden;margin-bottom:14px}
+.ih{padding:7px 12px;background:#fafbff;border-bottom:1px solid #e4e9f2;font-size:11.5px;font-weight:750;display:flex;align-items:center;gap:8px}
+.no{width:17px;height:17px;border-radius:5px;background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff;display:grid;place-items:center;font-size:9.5px;font-weight:800}
+.ih .tip{margin-left:auto;font-size:10px;color:#6b7686;font-weight:400}
+.wrap{padding:0}
+.col{background:var(--cd);border:1px solid var(--bd);border-radius:11px;display:flex;flex-direction:column;overflow:hidden}
+.sc{overflow-y:auto;flex:1;min-height:0}.sc::-webkit-scrollbar{width:6px}.sc::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:6px}
+.det{display:flex;flex-direction:column;min-height:0}
+.dh{display:flex;align-items:flex-start;gap:8px;padding:8px 12px;border-bottom:1px solid var(--bd);flex:0 0 auto}
+.dh h3{margin:0;font-size:13px;font-weight:750}
+.dh .sub{font-size:10px;color:var(--mu);margin-top:1px}
+.acts{margin-left:auto;display:flex;gap:5px}
+.btn{height:23px;padding:0 8px;border:1px solid var(--bd);border-radius:6px;background:#fff;font-size:10px;font-weight:650;cursor:pointer;font-family:inherit;color:#475569}
+.vstrip{padding:8px 11px;border-bottom:1px solid var(--bd);flex:0 0 auto;background:#fcfdff}
+.vsh{font-size:9px;font-weight:700;color:#94a3b8;letter-spacing:.3px;margin-bottom:5px;display:flex}
+.vsh span:last-child{margin-left:auto;font-weight:400}
+.vrow{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.vcard{flex:0 0 auto;min-width:126px;border:1px solid var(--bd);background:var(--bg);border-radius:9px;padding:6px 8px 7px;cursor:pointer;font-family:inherit;text-align:left;display:flex;flex-direction:column;gap:2px}
+.vcard .vt{display:flex;align-items:center;gap:4px}
+.vcard .vn{font-size:12.5px;font-weight:800;color:var(--pri)}
+.vcard .chg{margin-left:auto;font-size:8px;font-weight:800;padding:0 4px;border-radius:8px;background:#fef3c7;color:#b45309}
+.vcard .rl{display:flex;align-items:center;gap:4px;font-size:9.5px;color:#64748b;font-weight:600}
+.vcard .rd{width:4px;height:4px;border-radius:50%;background:#cbd5e1}
+.vcard .rd.s{background:#a78bfa}.vcard .rd.u{background:#60a5fa}.vcard .rd.m{background:#f59e0b}
+.vcard .ft{display:flex;align-items:center;gap:4px;font-size:8.5px;color:#94a3b8;margin-top:1px}
+.vcard .who{margin-left:auto;font-size:8.5px;font-weight:800;color:#4338ca;background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;padding:0 5px}
+.cmp{padding:6px 11px;border-bottom:1px solid var(--bd);flex:0 0 auto;background:#fafbff;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.cmp .lb{color:#94a3b8;font-weight:700;font-size:9px}
+.cmp select{height:24px;border:1px solid var(--bd);border-radius:6px;font-size:10.5px;font-family:inherit;padding:0 5px;background:#fff;font-weight:700;color:#3730a3}
+.cmp .ar{color:#94a3b8;font-size:10px}
+.sc2{font-size:9px;padding:1px 5px;border-radius:8px;font-weight:700}
+.vtabs{margin-left:auto;display:inline-flex;border:1px solid var(--bd);border-radius:6px;overflow:hidden}
+.vtab{border:none;background:#fff;padding:3px 9px;font-size:10px;font-weight:650;color:#64748b;cursor:pointer;font-family:inherit;border-right:1px solid var(--bd)}
+.nodes{padding:5px 11px;border-bottom:1px solid var(--bd);flex:0 0 auto;display:flex;gap:4px;overflow-x:auto;background:#fff}
+.nd{flex:0 0 auto;display:flex;align-items:center;gap:4px;padding:3px 8px;border:1px solid var(--bd);border-radius:6px;background:#fff;cursor:pointer;font-family:inherit;font-size:10.5px;font-weight:650}
+.nd .d{width:4px;height:4px;border-radius:50%;background:#cbd5e1}.nd .d.m{background:#f59e0b}.nd .d.n{background:#22c55e}
+.nd .mi{font-size:7.5px;padding:0 3px;border-radius:2px;font-weight:800}
+.mi-s{background:#ede9fe;color:#6d28d9}.mi-u{background:#dbeafe;color:#1d4ed8}
+.pb{flex:1;overflow-y:auto;min-height:0;padding:8px 12px}.pb::-webkit-scrollbar{width:6px}.pb::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:6px}
+.ph2{display:flex;align-items:center;gap:6px;margin-bottom:7px;flex-wrap:wrap}
+.ph2 .nm{font-size:12px;font-weight:750}
+.pill{font-size:8.5px;font-weight:800;padding:1px 6px;border-radius:4px}
+.copywrap{margin-left:auto;display:inline-flex;border-radius:6px;overflow:hidden;box-shadow:0 2px 7px -3px rgba(79,70,229,.5)}
+.copywrap button{border:none;background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff;font-family:inherit;font-size:10px;font-weight:700;padding:3px 9px;cursor:pointer}
+.copywrap button.c{border-left:1px solid rgba(255,255,255,.32);padding:3px 5px;font-size:7.5px}
+.tools{display:flex;align-items:center;gap:8px;padding:5px 10px;background:#fafbff;border:1px solid var(--bd);border-bottom:none;border-radius:8px 8px 0 0;font-size:9.5px;color:#64748b;flex-wrap:wrap}
+.sw{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.sw i{width:19px;height:10px;border-radius:8px;background:#cbd5e1;position:relative}
+.sw i:after{content:'';position:absolute;top:1.5px;left:1.5px;width:7px;height:7px;border-radius:50%;background:#fff}
+.seg{border:1px solid var(--bd);border-radius:0 0 8px 8px;overflow:hidden}
+.dl{display:flex;align-items:stretch;font-family:var(--mono);font-size:10.5px;line-height:1.66;border-bottom:1px solid #f6f8fc}
+.tagc{flex:0 0 66px;display:flex;align-items:center;justify-content:center;border-right:1px solid #eef2f7;background:#fafbfd;user-select:none}
+.tag{font-family:-apple-system,"PingFang SC",sans-serif;font-size:8.5px;font-weight:800;padding:1px 5px;border-radius:3px;white-space:nowrap;line-height:12px}
+.ln{flex:0 0 26px;text-align:right;padding-right:5px;font-size:8.5px;color:#c2ccda;user-select:none;display:flex;align-items:center;justify-content:flex-end;background:#fafbfd}
+.mk{flex:0 0 16px;display:flex;align-items:center;justify-content:center;font-weight:800;user-select:none}
+.tx{flex:1;padding:0 8px}
+.sbs{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--bd);border-radius:0 0 8px 8px;overflow:hidden}
+.sbs-h{padding:4px 9px;background:#fafbfd;font-size:9px;font-weight:750;color:#64748b;border-bottom:1px solid var(--bd)}
+.sbs .dl{font-size:10px}</style></head><body>
+<h2>提示词工场 · 三视图切换（标签文字已恢复）</h2>
+<div class="desc">版本卡恢复大卡样式 · 版本选择只显示版本号 · 复制按钮在标题行右侧 · 类型标签含完整文字（未变 / 删除·vN / 新增·vN）</div>
+<div class="item"><div class="ih"><span class="no">1</span>差异视图（默认）<span class="tip">最常用：只看变化，行首标签 + 行号 + 颜色</span></div><div class="wrap"><div class="col det">
+    <div class="dh"><div><h3>争议焦点审查</h3><div class="sub">zyjdsc · 12 版本 · 4 LLM 节点 · 88 条提示词</div></div>
+      <div class="acts"><button class="btn">重新采集</button><button class="btn">检查画布</button></div></div>
+
+    <div class="vstrip"><div class="vsh"><span>版本（12）· 点击切换</span><span>v12 为最新</span></div>
+      <div class="vrow">
+        <button class="vcard on"><div class="vt"><span class="vn">v12</span></div><div class="rl"><span class="rd s"></span>System</div><div class="rl"><span class="rd u"></span>User</div><div class="ft"><span>4 节点 · 15:55</span><span class="who">葛欣怡</span></div></button>
+        <button class="vcard"><div class="vt"><span class="vn">v11</span></div><div class="rl"><span class="rd s"></span>System</div><div class="rl"><span class="rd u"></span>User</div><div class="ft"><span>4 节点 · 15:44</span><span class="who">admin</span></div></button>
+        <button class="vcard"><div class="vt"><span class="vn">v10</span><span class="chg">改4</span></div><div class="rl"><span class="rd m"></span>System</div><div class="rl"><span class="rd m"></span>User</div><div class="ft"><span>4 节点 · 15:17</span><span class="who">admin</span></div></button>
+        <button class="vcard"><div class="vt"><span class="vn">v1</span></div><div class="rl"><span class="rd s"></span>System</div><div class="rl"><span class="rd u"></span>User</div><div class="ft"><span>4 节点 · 11-10</span><span class="who">admin</span></div></button>
+      </div></div>
+
+    <div class="cmp"><span class="lb">对比</span><select><option>v1</option></select><span class="ar">→</span><select><option>v12</option></select>
+      <span class="sc2 m">修改 4</span><span class="sc2 a">新增 0</span><span class="sc2 u">未变 4</span>
+      <span class="vtabs"><button class="vtab">统一</button><button class="vtab on">差异</button><button class="vtab">并排</button></span></div>
+
+    <div class="nodes">
+      <button class="nd on"><span class="d m"></span>审查焦点组A<span class="mi mi-s">S</span><span class="mi mi-u">U</span></button>
+      <button class="nd"><span class="d m"></span>审查焦点组B<span class="mi mi-s">S</span><span class="mi mi-u">U</span></button>
+      <button class="nd"><span class="d"></span>审查焦点组C<span class="mi mi-s">S</span><span class="mi mi-u">U</span></button>
+      <button class="nd"><span class="d"></span>审查焦点组D<span class="mi mi-s">S</span><span class="mi mi-u">U</span></button>
+    </div>
+
+    <!-- 差异视图（当前选中） -->
+    <div class="pb">
+      <div class="ph2"><span class="nm">审查焦点组A</span><span class="pill s">SYSTEM</span><span class="pill c">已修改 +12 −8</span>
+        <div class="copywrap"><button>复制提示词</button><button class="c">▾</button></div></div>
+      <div class="tools"><span class="sw on"><i></i>显示行号</span><span class="sw on"><i></i>显示类型标签</span>
+        <span style="margin-left:auto">共 96 行 · 变更 20 行</span></div>
+      <div class="seg">
+        <div class="dl same"><span class="tagc"><span class="tag same">未变</span></span><span class="ln">12</span><span class="ln">13</span><span class="mk"> </span><span class="tx">6. **语言精炼客观**：使用检察文书惯用的客观叙述语态。</span></div>
+        <div class="dl del"><span class="tagc"><span class="tag del">删除 · v1</span></span><span class="ln">13</span><span class="ln"></span><span class="mk">−</span><span class="tx">7. 无需输出标题，输出结果禁止输出markdown格式，禁止生成空行</span></div>
+        <div class="dl add"><span class="tagc"><span class="tag add">新增 · v12</span></span><span class="ln"></span><span class="ln">14</span><span class="mk">+</span><span class="tx">7. 无需输出标题，输出结果禁止输出markdown格式，禁止生成空行，注意每段首行缩进2字符</span></div>
+        <div class="dl same"><span class="tagc"><span class="tag same">未变</span></span><span class="ln">14</span><span class="ln">15</span><span class="mk"> </span><span class="tx">**输出示例（参考）**：</span></div>
+      </div>
+    </div>
+</div></div><div class="item"><div class="ih"><span class="no">2</span>统一视图<span class="tip">日常查看：看当前版本完整提示词，无差异噪音</span></div><div class="wrap"><div class="col det">
+    <div class="dh"><div><h3>争议焦点审查</h3><div class="sub">zyjdsc · 12 版本 · 4 LLM 节点 · 88 条提示词</div></div>
+      <div class="acts"><button class="btn">重新采集</button><button class="btn">检查画布</button></div></div>
+
+    <div class="vstrip"><div class="vsh"><span>版本（12）· 点击切换</span><span>v12 为最新</span></div>
+      <div class="vrow">
+        <button class="vcard on"><div class="vt"><span class="vn">v12</span></div><div class="rl"><span class="rd s"></span>System</div><div class="rl"><span class="rd u"></span>User</div><div class="ft"><span>4 节点 · 15:55</span><span class="who">葛欣怡</span></div></button>
+        <button class="vcard"><div class="vt"><span class="vn">v11</span></div><div class="rl"><span class="rd s"></span>System</div><div class="rl"><span class="rd u"></span>User</div><div class="ft"><span>4 节点 · 15:44</span><span class="who">admin</span></div></button>
+        <button class="vcard"><div class="vt"><span class="vn">v10</span><span class="chg">改4</span></div><div class="rl"><span class="rd m"></span>System</div><div class="rl"><span class="rd m"></span>User</div><div class="ft"><span>4 节点 · 15:17</span><span class="who">admin</span></div></button>
+        <button class="vcard"><div class="vt"><span class="vn">v1</span></div><div class="rl"><span class="rd s"></span>System</div><div class="rl"><span class="rd u"></span>User</div><div class="ft"><span>4 节点 · 11-10</span><span class="who">admin</span></div></button>
+      </div></div>
+
+    <div class="cmp"><span class="lb">对比</span><select><option>v1</option></select><span class="ar">→</span><select><option>v12</option></select>
+      <span class="sc2 m">修改 4</span><span class="sc2 a">新增 0</span><span class="sc2 u">未变 4</span>
+      <span class="vtabs"><button class="vtab">统一</button><button class="vtab on">差异</button><button class="vtab">并排</button></span></div>
+
+    <div class="nodes">
+      <button class="nd on"><span class="d m"></span>审查焦点组A<span class="mi mi-s">S</span><span class="mi mi-u">U</span></button>
+      <button class="nd"><span class="d m"></span>审查焦点组B<span class="mi mi-s">S</span><span class="mi mi-u">U</span></button>
+      <button class="nd"><span class="d"></span>审查焦点组C<span class="mi mi-s">S</span><span class="mi mi-u">U</span></button>
+      <button class="nd"><span class="d"></span>审查焦点组D<span class="mi mi-s">S</span><span class="mi mi-u">U</span></button>
+    </div>
+
+    <!-- 统一视图 -->
+    <div class="pb">
+      <div class="ph2"><span class="nm">审查焦点组A</span><span class="pill s">SYSTEM</span><span class="pill c">已修改 +12 −8</span>
+        <div class="copywrap"><button>复制提示词</button><button class="c">▾</button></div></div>
+      <div class="tools"><span class="sw on"><i></i>显示行号</span>
+        <span style="margin-left:auto">v12 · 3447 字</span></div>
+      <div class="seg">
+        <div class="dl same"><span class="ln">5</span><span class="tx">你是检察机关起诉书评查专家。起诉书是检察院对外发布的权威法律文书，必须严格合规。</span></div>
+        <div class="dl same"><span class="ln">6</span><span class="tx">请对照下面《检察机关起诉书制作规范指引》规则表（共54条），逐条逐项严格核查，不得遗漏。</span></div>
+        <div class="dl same"><span class="ln">7</span><span class="tx">7. 无需输出标题，输出结果禁止输出markdown格式，禁止生成空行，注意每段首行缩进2字符</span></div>
+        <div class="dl same"><span class="ln">8</span><span class="tx">**【输出示例（参考）】**</span></div>
+        <div class="dl same"><span class="ln">9</span><span class="tx">罪犯×××于2018年12月24日被法院判处有期徒刑十三年。该犯不服提出上诉…</span></div>
+      </div>
+    </div>
+</div></div><div class="item"><div class="ih"><span class="no">3</span>并排视图<span class="tip">逐字比对：左右各一版，支持同步滚动</span></div><div class="wrap"><div class="col det">
+    <div class="dh"><div><h3>争议焦点审查</h3><div class="sub">zyjdsc · 12 版本 · 4 LLM 节点 · 88 条提示词</div></div>
+      <div class="acts"><button class="btn">重新采集</button><button class="btn">检查画布</button></div></div>
+
+    <div class="vstrip"><div class="vsh"><span>版本（12）· 点击切换</span><span>v12 为最新</span></div>
+      <div class="vrow">
+        <button class="vcard on"><div class="vt"><span class="vn">v12</span></div><div class="rl"><span class="rd s"></span>System</div><div class="rl"><span class="rd u"></span>User</div><div class="ft"><span>4 节点 · 15:55</span><span class="who">葛欣怡</span></div></button>
+        <button class="vcard"><div class="vt"><span class="vn">v11</span></div><div class="rl"><span class="rd s"></span>System</div><div class="rl"><span class="rd u"></span>User</div><div class="ft"><span>4 节点 · 15:44</span><span class="who">admin</span></div></button>
+        <button class="vcard"><div class="vt"><span class="vn">v10</span><span class="chg">改4</span></div><div class="rl"><span class="rd m"></span>System</div><div class="rl"><span class="rd m"></span>User</div><div class="ft"><span>4 节点 · 15:17</span><span class="who">admin</span></div></button>
+        <button class="vcard"><div class="vt"><span class="vn">v1</span></div><div class="rl"><span class="rd s"></span>System</div><div class="rl"><span class="rd u"></span>User</div><div class="ft"><span>4 节点 · 11-10</span><span class="who">admin</span></div></button>
+      </div></div>
+
+    <div class="cmp"><span class="lb">对比</span><select><option>v1</option></select><span class="ar">→</span><select><option>v12</option></select>
+      <span class="sc2 m">修改 4</span><span class="sc2 a">新增 0</span><span class="sc2 u">未变 4</span>
+      <span class="vtabs"><button class="vtab">统一</button><button class="vtab on">差异</button><button class="vtab">并排</button></span></div>
+
+    <div class="nodes">
+      <button class="nd on"><span class="d m"></span>审查焦点组A<span class="mi mi-s">S</span><span class="mi mi-u">U</span></button>
+      <button class="nd"><span class="d m"></span>审查焦点组B<span class="mi mi-s">S</span><span class="mi mi-u">U</span></button>
+      <button class="nd"><span class="d"></span>审查焦点组C<span class="mi mi-s">S</span><span class="mi mi-u">U</span></button>
+      <button class="nd"><span class="d"></span>审查焦点组D<span class="mi mi-s">S</span><span class="mi mi-u">U</span></button>
+    </div>
+
+    <!-- 并排视图 -->
+    <div class="pb">
+      <div class="ph2"><span class="nm">审查焦点组A</span><span class="pill s">SYSTEM</span><span class="pill c">已修改 +12 −8</span>
+        <div class="copywrap"><button>复制提示词</button><button class="c">▾</button></div></div>
+      <div class="tools"><span class="sw on"><i></i>同步滚动</span><span class="sw on"><i></i>高亮差异</span>
+        <span style="margin-left:auto">左 v1 · 右 v12</span></div>
+      <div class="sbs">
+        <div><div class="sbs-h">v1 · admin · 11-10 11:37</div>
+          <div class="dl same"><span class="ln">5</span><span class="tx">你是检察机关起诉书评查专家。起诉书是检察院对外发布的权威法律文书。</span></div>
+          <div class="dl del"><span class="ln">6</span><span class="tx">7. 无需输出标题，禁止输出 markdown 格式，禁止生成空行</span></div>
+          <div class="dl same"><span class="ln">7</span><span class="tx">**【输出示例（参考）】**</span></div>
+        </div>
+        <div><div class="sbs-h">v12 · 葛欣怡 · 11-28 15:55</div>
+          <div class="dl same"><span class="ln">5</span><span class="tx">你是检察机关起诉书评查专家。起诉书是检察院对外发布的权威法律文书。</span></div>
+          <div class="dl add"><span class="ln">6</span><span class="tx">7. 无需输出标题，禁止输出 markdown 格式，禁止生成空行；每段首行缩进两个字符</span></div>
+          <div class="dl same"><span class="ln">7</span><span class="tx">**【输出示例（参考）】**</span></div>
+        </div>
+      </div>
+    </div>
+</div></div></body></html>

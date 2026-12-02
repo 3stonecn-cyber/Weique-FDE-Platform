@@ -1,0 +1,48 @@
+# ===== 依赖与构建产物 =====
+node_modules/
+dist/
+build/
+dist-ssr/
+*.tsbuildinfo
+.vite/
+
+# ===== 运行期数据（禁止入库：含 SQLite 库、加密密钥、备份、日志、实例注册） =====
+data/
+data-tenant-b/
+backups/
+logs/
+instances/
+*.log
+*.db
+*.db-wal
+*.db-shm
+
+# ===== 密钥与环境 =====
+.wmc.key
+*.key
+*.pem
+.env
+.env.*
+!.env.example
+
+# ===== 编辑器与系统文件 =====
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+.qoder/
+
+# ===== 文档大图（原型/实装截图，本机保留，不入库；长文档保留 .md） =====
+docs/**/*.png
+docs/**/*.webp
+docs/**/*.jpg
+docs/**/*.jpeg
+docs/**/*.gif
+
+# ===== 临时与覆盖率 =====
+*.tmp
+*.local
+coverage/
+test-results/
+playwright-report/

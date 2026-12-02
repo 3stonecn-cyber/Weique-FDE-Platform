@@ -1,0 +1,173 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>需求驱动 · AI 构建复杂工作流 原型</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--border:#e3e8f0;--text:#1f2733;--muted:#6b7686;--primary:#2563eb;--ok:#16a34a;--warn:#d97706;--err:#dc2626;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,"PingFang SC",sans-serif}
+.wrap{display:flex;flex-direction:column;height:100vh}
+.topbar{display:flex;align-items:center;gap:14px;padding:12px 20px;background:#fff;border-bottom:1px solid var(--border)}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff;display:grid;place-items:center;font-weight:800}
+.topbar h1{font-size:15px;margin:0}.sub{font-size:12px;color:var(--muted)}
+.grow{flex:1}
+.pill{padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:650;background:#eef2ff;color:#4338ca}
+.status{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;font-size:12.5px;font-weight:650}
+.status.idle{background:rgba(100,116,139,.12);color:#64748b}.status.gen{background:rgba(37,99,235,.1);color:#2563eb}
+.status.ok{background:rgba(22,163,74,.1);color:#15803d}
+.status:before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
+.main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:14px 20px;overflow:auto;min-height:0}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.05);display:flex;flex-direction:column;min-height:0}
+.head{display:flex;align-items:center;gap:10px;padding:11px 15px;border-bottom:1px solid var(--border)}
+.head h3{margin:0;font-size:13.5px;font-weight:700}.hint{font-size:11px;color:var(--muted)}
+.body{padding:13px 15px}
+.lab{font-size:11.5px;font-weight:600;color:var(--muted);margin:10px 0 5px}.lab:first-child{margin-top:0}
+.ta{width:100%;min-height:96px;border:1px solid var(--border);border-radius:9px;padding:10px 12px;font-size:13px;line-height:1.7;color:var(--text);resize:vertical}
+.inp{height:32px;padding:0 10px;border:1px solid var(--border);border-radius:8px;font-size:12.5px;display:flex;align-items:center;color:var(--text)}
+.file{padding:10px;border:1.5px dashed #cbd5e1;border-radius:9px;text-align:center;color:var(--muted);font-size:12px;cursor:pointer}
+.file b{color:var(--text);display:block;font-size:12.5px;margin-bottom:2px}
+.btn{height:34px;padding:0 15px;border-radius:9px;font-size:13px;font-weight:600;border:1px solid var(--border);background:#fff;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.btn-primary{background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff;border-color:transparent;box-shadow:0 8px 18px -10px rgba(79,70,229,.65)}
+/* AI 分析过程 */
+.ai-think{padding:12px;border-radius:10px;background:#fafbff;border:1px solid #e0e7ff}
+.ai-line{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;margin:5px 0;color:#334155}
+.ai-line .t{color:#64748b;font-size:11px;white-space:nowrap;padding-top:1px}
+.ai-tag{display:inline-block;padding:1px 7px;border-radius:5px;font-size:10.5px;font-weight:650;margin-right:4px}
+.ai-tag.mode{background:#ede9fe;color:#6d28d9}.ai-tag.dep{background:#fef3c7;color:#b45309}.ai-tag.q{background:#fee2e2;color:#b91c1c}
+/* 骨架结构 */
+.seg{border:1px solid var(--border);border-radius:10px;margin-bottom:9px;overflow:hidden}
+.seg-h{display:flex;align-items:center;gap:8px;padding:6px 11px;font-size:11.5px;font-weight:650;background:#fafbfd}
+.seg-h .n{width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff;display:grid;place-items:center;font-size:10px}
+.seg-h .cnt{margin-left:auto;font-size:10.5px;color:var(--muted);font-weight:400}
+.seg-b{padding:7px 11px}
+.node{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:5px;background:#f1f5f9;color:#334155;font-size:11px;font-weight:600;margin:1px}
+.node.p{background:#ede9fe;color:#6d28d9}.node.a{background:#fef3c7;color:#b45309}.node.e{background:#dcfce7;color:#15803d}
+.arrow{color:#94a3b8;font-size:10px}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th{text-align:left;padding:5px 6px;font-size:10px;color:var(--muted);background:#fafbfd;font-weight:650;white-space:nowrap}
+td{padding:4px 6px;border-top:1px solid #f1f5f9}
+.mono{font-family:var(--mono);font-size:10.5px}
+.ai-src{font-size:10px;color:#64748b;background:#f1f5f9;border-radius:4px;padding:0 4px}
+.ver{display:inline-block;font-size:10px;font-weight:650;padding:0 5px;border-radius:4px;background:#eef2ff;color:#4338ca}
+.ver.v9{background:#fef3c7;color:#b45309}
+/* 澄清问题 */
+.clar{border:1px solid #fecaca;border-radius:9px;padding:8px 11px;margin-bottom:6px;background:#fff5f5}
+.clar b{color:#b91c1c;font-size:12px}.clar .o{font-size:11.5px;color:#334155;margin-top:2px}
+.placeholder{text-align:center;color:var(--muted);padding:40px 12px;font-size:12.5px}
+.placeholder svg{opacity:.4;margin-bottom:8px}
+.footer{display:flex;align-items:center;gap:10px;padding:11px 20px;background:#fff;border-top:1px solid var(--border)}
+.footer .grow{flex:1}
+.chk{font-size:12px;color:var(--muted);display:inline-flex;gap:8px;align-items:center}
+.chk b{font-weight:700}
+</style></head><body><div class="wrap">
+
+<div class="topbar">
+  <span class="logo">A</span><div><h1>需求驱动构建</h1><div class="sub">录入需求 + 约定材料/要求 → AI 生成骨架 → 完整工作流</div></div>
+  <span class="grow"></span>
+  <span class="pill">复杂工作流 · DSH 构建</span>
+  <span class="status idle" id="topStatus">等待录入需求</span>
+</div>
+
+<div class="main">
+  <!-- 左：需求与材料 -->
+  <div class="col">
+    <div class="card">
+      <div class="head"><h3>① 需求描述</h3><span class="grow"></span><span class="hint">自然语言</span></div>
+      <div class="body">
+        <textarea class="ta" id="reqText">对案件材料按「证据分项」做审查：共 19 个审查项（2.1 物证、3.1 违法行为发现时间、3.2 被不起诉人基本信息、3.3 被害人基本信息、… 9.1 电子数据）。每项调用「证据分项审查」子流程独立审查，最后汇总：单选时只返回该项，多选时返回全部。审查项可指定（如 wz,bhrjbxx），或 all 跑全部。</textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head"><h3>② 约定来源材料</h3><span class="grow"></span><span class="hint">材料清单 / 关键词</span></div>
+      <div class="body">
+        <div class="file"><b>＋ 上传材料清单 / 粘贴关键词</b>已识别 19 类材料：扣押决定书、扣押笔录、扣押清单、受案登记表、接处警登记表、不起诉决定书、户籍、询问笔录、银行流水、鉴定意见…</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head"><h3>③ 约定要求</h3><span class="grow"></span><span class="hint">审查规则 / 输出格式</span></div>
+      <div class="body">
+        <textarea class="ta" style="min-height:80px">每项输出：审查结果（正文）+ 来源材料（sourcedocument，去重）。区分"决定不等于实施""仅照片不得描述未见影像"等规则。3.3 被害人项需独立核验版本。</textarea>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px"><span class="btn btn-primary" id="analyzeBtn" style="flex:1;justify-content:center">✦ AI 分析并生成骨架</span></div>
+  </div>
+
+  <!-- 右：AI 骨架方案 -->
+  <div class="col">
+    <div class="card" style="flex:1;min-height:0">
+      <div class="head"><h3>AI 骨架方案</h3><span class="grow"></span><span class="hint" id="aiHint">待分析</span></div>
+      <div class="body" style="flex:1;overflow:auto" id="aiResult">
+        <div class="placeholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none"><path d="M12 3l2.6 5.6 6.4.7-4.8 4.2 1.3 6.2L12 16.6 6.5 19.7l1.3-6.2L3 9.3l6.4-.7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <div>点「AI 分析」后，DSH 将在此生成骨架方案</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <span class="chk" id="footChk">等待分析</span>
+  <span class="grow"></span>
+  <span class="btn" id="confirmBtn" style="opacity:.45">确认骨架</span>
+  <span class="btn" id="genBtn" style="opacity:.45">生成 DSL</span>
+  <span class="btn btn-primary" id="publishBtn" style="opacity:.45">发布并验证</span>
+</div>
+
+<script>
+const setStatus=(txt,cls)=>{const s=document.querySelector('#topStatus');s.textContent=txt;s.className='status '+cls;};
+const analyze=()=>{
+  setStatus('AI 分析中…','gen');
+  document.querySelector('#aiHint').textContent='分析中';
+  document.querySelector('#aiResult').innerHTML=`<div class="ai-think"><div class="ai-line"><span class="t">0.0s</span>读取需求描述…识别为「证据分项审查」业务</div><div class="ai-line"><span class="t">0.3s</span>匹配结构模式：<span class="ai-tag mode">分项并行审查</span></div><div class="ai-line"><span class="t">0.6s</span>从材料清单推导 19 个审查项（code/缩写/关键词）</div><div class="ai-line"><span class="t">0.9s</span>识别依赖：<span class="ai-tag dep">证据分项审查子流程</span><span class="ai-tag dep">OCR</span><span class="ai-tag dep">批量材料匹配</span></div><div class="ai-line"><span class="t">1.1s</span>发现 2 个待确认：<span class="ai-tag q">3.3 版本</span><span class="ai-tag q">收尾策略</span></div></div>`;
+  setTimeout(renderSkeleton, 700);
+};
+function renderSkeleton(){
+  document.querySelector('#aiHint').textContent='已生成 · 19 项 · 可修正';
+  setStatus('骨架已生成 · 待确认','gen');
+  document.querySelector('#aiResult').innerHTML=`
+    <div class="seg">
+      <div class="seg-h"><span class="n">结构</span>识别模式：分项并行审查<span class="cnt">50 节点 / 67 连线</span></div>
+      <div class="seg-b">
+        <span class="node">start</span><span class="arrow">→</span><span class="node">校验审查项</span><span class="arrow">→</span><span class="node">准备取材</span><span class="arrow">→</span><span class="node">批量匹配</span><span class="arrow">→</span><span class="node">OCR loop</span><span class="arrow">→</span>
+        <span class="node p">parallel×19</span><span class="arrow">→</span><span class="node">sub×19</span><span class="arrow">→</span><span class="node a">aggregate</span><span class="arrow">→</span><span class="node">清洗</span><span class="arrow">→</span><span class="node p">condition×20</span><span class="arrow">→</span><span class="node e">end×20</span>
+      </div>
+    </div>
+    <div class="seg">
+      <div class="seg-h"><span class="n">项</span>AI 推导的 19 个审查项<span class="cnt">来源：材料清单 + 需求</span></div>
+      <div class="seg-b" style="max-height:190px;overflow:auto">
+        <table id="tbl"><thead><tr><th>code</th><th>缩写</th><th>名称</th><th>来源材料</th><th>版本</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+    <div class="seg">
+      <div class="seg-h"><span class="n">依赖</span>识别到的依赖<span class="cnt">需人工确认</span></div>
+      <div class="seg-b">
+        <span class="node">证据分项审查 v1</span><span class="node">OCR v3</span><span class="node">批量材料匹配</span><span class="node">收尾：单选/多选</span>
+      </div>
+    </div>
+    <div class="clar"><b>待确认 ①</b><div class="o">3.3「被害人基本信息」检测到独立核验要求，是否锁定 <span class="ver v9">v9</span>？<br><span style="font-size:11px;color:#64748b">选项：a. 锁定 v9　b. 与其他项一致 v1</span></div></div>
+    <div class="clar"><b>待确认 ②</b><div class="o">收尾策略：单选只返回该项 / 多选返回全部 / 两者都生成？</div></div>
+  `;
+  // 渲染 19 项
+  const ITEMS=[['2.1','wz','物证审查','扣押决定书','v1'],['3.1','wfxwfxsj','违法行为发现时间','受案登记表','v1'],['3.2','bbqsrjbxx','被不起诉人基本信息','不起诉决定书','v1'],['3.3','bhrjbxx','被害人基本信息','询问笔录','v9'],['3.4','daqk','到案情况','到案经过','v1'],['3.5','kycfdj','扣押查封冻结','查封决定书','v1'],['3.6','tjpcljqk','调解赔偿谅解','谅解书','v1'],['3.7','jjwl','经济往来','银行流水','v1'],['3.8','qt','其他','说明','v1'],['4.1','bbqsrgshbj','被不起诉人供述辩解','讯问笔录','v1'],['5.1','bhrcs','被害人陈述','询问笔录','v1'],['6.1','zrzy','证人证言','证人证言','v1'],['7.1','jdyj','鉴定意见','鉴定','v1'],['8.1','xcky','现场勘验','现场勘验','v1'],['8.2','br','辨认','辨认','v1'],['8.3','jc','检查','检查笔录','v1'],['8.4','tqsc','提取搜查','提取','v1'],['8.5','zcsy','侦查实验','侦查实验','v1'],['9.1','dzsj','电子数据','审查报告','v1']];
+  document.querySelector('#tbl tbody').innerHTML=ITEMS.map(x=>`<tr><td class="mono">${x[0]}</td><td class="mono">${x[1]}</td><td>${x[2]}</td><td><span class="ai-src">${x[3]}</span></td><td><span class="ver ${x[4]==='v9'?'v9':''}">${x[4]}</span></td></tr>`).join('');
+  document.querySelector('#footChk').innerHTML='<span style="color:var(--warn)">● 2 个待确认</span>';
+  document.querySelector('#confirmBtn').style.opacity=1;
+}
+document.querySelector('#analyzeBtn').onclick=analyze;
+document.querySelector('#confirmBtn').onclick=()=>{
+  setStatus('骨架已确认','ok'); document.querySelector('#footChk').innerHTML='<span style="color:var(--ok)">● 骨架已确认</span>';
+  document.querySelector('#genBtn').style.opacity=1;
+};
+document.querySelector('#genBtn').onclick=()=>{
+  setStatus('DSL 生成 · 校验通过 · 0 阻断','ok');
+  document.querySelector('#footChk').innerHTML='<span style="color:var(--ok)">● 50 节点 / 67 连线 / 0 阻断 · 5 Guard 全绿</span>';
+  document.querySelector('#publishBtn').style.opacity=1;
+};
+document.querySelector('#publishBtn').onclick=()=>{
+  setStatus('已发布 v1 · 验证 3/3 通过','ok');
+  document.querySelector('#footChk').innerHTML='<span style="color:var(--ok)">● 已发布 · 验证通过 · 可交付</span>';
+};
+</script>
+</body></html>

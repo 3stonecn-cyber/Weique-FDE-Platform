@@ -1,0 +1,170 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>方向 C 原型 · AI 构建 + 登记校验门禁</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--border:#e3e8f0;--text:#1f2733;--muted:#6b7686;--primary:#2563eb;--ok:#16a34a;--warn:#d97706;--err:#dc2626;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,"PingFang SC",sans-serif}
+.wrap{display:flex;flex-direction:column;height:100vh}
+.topbar{display:flex;align-items:center;gap:14px;padding:12px 20px;background:#fff;border-bottom:1px solid var(--border)}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff;display:grid;place-items:center;font-weight:800}
+.topbar h1{font-size:15px;margin:0}.sub{font-size:12px;color:var(--muted)}
+.grow{flex:1}
+.pill{padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:650;background:#eef2ff;color:#4338ca}
+.status{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;font-size:12.5px;font-weight:650}
+.status.idle{background:rgba(100,116,139,.12);color:#64748b}
+.status.ok{background:rgba(22,163,74,.1);color:#15803d}
+.status.err{background:rgba(220,38,38,.1);color:#b91c1c}
+.status:before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
+.main{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;padding:14px 20px;overflow:auto;min-height:0}
+@media(max-width:1280px){.main{grid-template-columns:1fr}}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.05);display:flex;flex-direction:column;min-height:0}
+.head{display:flex;align-items:center;gap:10px;padding:11px 15px;border-bottom:1px solid var(--border)}
+.head h3{margin:0;font-size:13.5px;font-weight:700}.hint{font-size:11px;color:var(--muted)}
+.body{padding:13px 15px}
+.lab{font-size:11.5px;font-weight:600;color:var(--muted);margin:10px 0 5px}.lab:first-child{margin-top:0}
+.ta{width:100%;min-height:72px;border:1px solid var(--border);border-radius:9px;padding:9px 11px;font-size:12.5px;line-height:1.7;color:var(--text)}
+.pre{background:#0b1120;color:#dbeafe;font-family:var(--mono);font-size:10.5px;line-height:1.65;padding:10px 12px;border-radius:9px;white-space:pre-wrap;max-height:240px;overflow:auto}
+.pre .k{color:#7dd3fc}
+.btn{height:33px;padding:0 14px;border-radius:9px;font-size:12.5px;font-weight:600;border:1px solid var(--border);background:#fff;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.btn-primary{background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff;border-color:transparent;box-shadow:0 8px 18px -10px rgba(79,70,229,.65)}
+.btn-soft{background:rgba(37,99,235,.1);color:#2563eb;border-color:rgba(37,99,235,.25)}
+.btn-warn{background:#fff7ed;color:#c2410c;border-color:#fed7aa}
+/* 回传 JSON */
+.jtab{border:1px solid var(--border);border-radius:9px;padding:8px 11px;margin-bottom:6px;cursor:pointer;font-size:12px}
+.jtab.on{border-color:#4f46e5;background:#fafbff}
+.jtab b{color:#4f46e5}
+/* Guard */
+.g{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;font-size:11.5px;margin-bottom:4px}
+.g.ok{background:rgba(22,163,74,.07);color:#15803d}
+.g.bad{background:rgba(220,38,38,.08);color:#b91c1c;border:1px solid rgba(220,38,38,.3)}
+.g .ico{font-weight:800}
+.verdict{border-radius:10px;padding:11px 13px;margin-top:8px;font-size:12.5px;font-weight:650}
+.verdict.ok{background:rgba(22,163,74,.1);color:#15803d;border:1px solid rgba(22,163,74,.35)}
+.verdict.bad{background:rgba(220,38,38,.1);color:#b91c1c;border:1px solid rgba(220,38,38,.4)}
+.flowarrow{display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:22px}
+@media(max-width:1280px){.flowarrow{transform:rotate(90deg)}}
+.footnote{font-size:12px;color:var(--muted);padding:12px 20px;background:#fff;border-top:1px solid var(--border)}
+.footnote b{color:var(--text)}
+</style></head><body><div class="wrap">
+
+<div class="topbar">
+  <span class="logo">A</span><div><h1>方向 C · AI 构建 + 登记校验门禁</h1><div class="sub">FDE 提示词 → DSH 实际构建 → FDE 校验后登记（不是"DSH 说成功就收下"）</div></div>
+  <span class="grow"></span>
+  <span class="pill">19 项证据分项审查</span>
+  <span class="status idle" id="topStatus">待回传</span>
+</div>
+
+<div class="main">
+  <!-- ① FDE 出提示词 -->
+  <div class="col">
+    <div class="card">
+      <div class="head"><h3>① FDE 出提示词</h3><span class="grow"></span><span class="hint">需求+材料+要求</span></div>
+      <div class="body">
+        <div class="lab">需求描述</div>
+        <div class="ta">对案件材料按 19 个证据项分项审查（2.1 物证…9.1 电子数据），每项调「证据分项审查」子流程，汇总时单选只回该项、多选回全部。</div>
+        <div class="lab">约定来源材料</div>
+        <div class="ta" style="min-height:50px">扣押决定书、扣押笔录、受案登记表、不起诉决定书、询问笔录、银行流水、鉴定意见…（19 类）</div>
+        <div class="lab">约定要求</div>
+        <div class="ta" style="min-height:50px">每项输出 result + sourcedocument（去重）；3.3 被害人项独立核验版本；区分"决定≠实施"。</div>
+        <div style="margin-top:10px;display:flex;gap:6px"><span class="btn btn-primary" id="genPrompt">合成提示词</span><span class="btn" style="opacity:.45">复制</span><span class="btn" style="opacity:.45">导出</span></div>
+        <div class="lab" style="margin-top:12px">提示词预览</div>
+        <div class="pre" id="promptBox"><span class="k">等待合成…</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flowarrow">▶</div>
+
+  <!-- ② DSH 构建 -->
+  <div class="col">
+    <div class="card">
+      <div class="head"><h3>② DSH 实际构建</h3><span class="grow"></span><span class="hint">AgentFlow 平台</span></div>
+      <div class="body">
+        <div class="lab">DSH 在平台建 + 验证（示意）</div>
+        <div class="pre"><span style="color:#34d399">✓</span> 创建应用 test_evidence19
+<span style="color:#34d399">✓</span> 生成 DSL（50 节点 / 67 连线）
+<span style="color:#34d399">✓</span> 发布 v1
+<span style="color:#34d399">✓</span> debug → workflow_finished=success
+<span style="color:#94a3b8">→ 回传 JSON（含 dsl）</span></div>
+        <div class="lab">回传 JSON（选择回传结果）</div>
+        <div class="jtab on" id="jNormal"><b>正常回传</b> · 结构完整，5 Guard 应全绿</div>
+        <div class="jtab" id="jError"><b>含结构错误</b> · parallel 分支≠aggregate 入边 + 3.3 版本不存在</div>
+        <div class="lab">DSH 回传的 JSON（关键字段）</div>
+        <div class="pre" id="jsonBox">{
+  "workflowId": "2130…",
+  "versionNumber": 1,
+  "nodeCount": 50,
+  "status": "success",
+  <span class="k">"dsl": { nodes: [...], edges: [...] }</span>
+}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flowarrow">▶</div>
+
+  <!-- ③ FDE 登记 + 门禁 -->
+  <div class="col">
+    <div class="card" style="flex:1;min-height:0">
+      <div class="head"><h3>③ FDE 登记 + 校验门禁</h3><span class="grow"></span><span class="hint" id="gateHint">先校验，通过才登记</span></div>
+      <div class="body" style="flex:1;overflow:auto">
+        <div class="lab">门禁流程</div>
+        <div class="pre" style="font-size:11px">回传 JSON → 提取 dsl → validateBuild
+→ 5 条 Guard → <span style="color:#7dd3fc">通过才登记</span> / <span style="color:#f87171">不通过则拒绝</span></div>
+        <div class="lab">Guard 结果</div>
+        <div id="guards"></div>
+        <div class="verdict ok" id="verdict">✓ 校验通过 → 登记为「已验证」</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footnote"><b>论证点：</b>DSH 回传的 <b>status=success 不代表结构正确</b>。方向 C 在登记前把回传的 dsl 导入 FDE 跑 <b>validateBuild + Guard</b>——结构错（分支数对不上、版本查不到）就<b>拒绝登记并退回 DSH 修正</b>，而不是盲目收下。这就是比方向 A 多出的"门禁"。</div>
+
+<script>
+const setStatus=(t,c)=>{const s=document.querySelector('#topStatus');s.textContent=t;s.className='status '+c;};
+const PROMPT=`请使用 agentflow-builder 技能，在 AgentFlow 平台构建「证据分项审查」工作流并完成验证：
+
+【需求】19 个证据项分项审查（2.1 物证…9.1 电子数据），每项调用「证据分项审查」子流程，汇总时单选只回该项、多选回全部。
+
+【来源材料】扣押决定书、扣押笔录、受案登记表、不起诉决定书、询问笔录、银行流水、鉴定意见…（19 类）
+
+【要求】每项输出 result + sourcedocument；3.3 被害人项独立核验版本；区分"决定≠实施"。
+
+【交付】build+发布+验证通过后回传 JSON（含 dsl）。`;
+document.querySelector('#genPrompt').onclick=()=>{
+  document.querySelector('#promptBox').innerHTML='<span class="k">已合成提示词：</span>\n'+PROMPT;
+  setStatus('提示词已合成','idle');
+};
+let err=false;
+const renderGate=()=>{
+  const g=document.querySelector('#guards');
+  if(!err){
+    g.innerHTML=[
+      ['✓','FANOUT_MATCH','parallel(19)=出边(19)=aggregate入边(19)'],
+      ['✓','CONDITION_MATCH','条件(20)=出边(20)=end(20)'],
+      ['✓','SUBFLOW_VERSION','19 项 versionId 均真实（含 3.3 v9）'],
+      ['✓','END_SINGLE_IN','每个 end 恰 1 入边'],
+      ['✓','AGG_ONLY_MULTI_IN','仅 aggregate 多入边'],
+    ].map(x=>`<div class="g ok"><span class="ico">✓</span><span><b>${x[1]}</b>　${x[2]}</span></div>`).join('');
+    document.querySelector('#verdict').className='verdict ok';document.querySelector('#verdict').textContent='✓ 校验通过 → 登记为「已验证」';
+    document.querySelector('#gateHint').textContent='通过 → 登记 verified';
+    setStatus('已登记 · verified','ok');
+  }else{
+    g.innerHTML=[
+      ['✕','FANOUT_MATCH','parallel(19) ≠ aggregate入边(18) → 分支错位'],
+      ['✕','SUBFLOW_VERSION','3.3 的 versionId 在平台不存在'],
+      ['✓','CONDITION_MATCH','条件(20)=出边(20)=end(20)'],
+      ['✓','END_SINGLE_IN','每个 end 恰 1 入边'],
+      ['✓','AGG_ONLY_MULTI_IN','仅 aggregate 多入边'],
+    ].map(x=>`<div class="g ${x[0]==='✓'?'ok':'bad'}"><span class="ico">${x[0]}</span><span><b>${x[1]}</b>　${x[2]}</span></div>`).join('');
+    document.querySelector('#verdict').className='verdict bad';document.querySelector('#verdict').textContent='✕ 校验不通过 → 拒绝登记，退回 DSH 修正';
+    document.querySelector('#gateHint').textContent='不通过 → 拒绝登记';
+    setStatus('校验不通过 · 拒绝登记','err');
+  }
+};
+document.querySelector('#jNormal').onclick=function(){err=false;this.classList.add('on');document.querySelector('#jError').classList.remove('on');renderGate();};
+document.querySelector('#jError').onclick=function(){err=true;this.classList.add('on');document.querySelector('#jNormal').classList.remove('on');renderGate();};
+renderGate();
+</script>
+</body></html>

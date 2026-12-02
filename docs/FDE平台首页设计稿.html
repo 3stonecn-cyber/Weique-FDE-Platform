@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FDE 工程师工作平台 · 首页设计稿</title>
+<style>
+  :root {
+    --bg: #f3f5f9; --card: #ffffff; --ink: #1e293b; --sub: #64748b; --line: #e5e9f2;
+    --blue: #2f6bff; --blue-weak: #eef3ff; --green: #16a34a; --green-weak: #e8f7ee;
+    --amber: #d97706; --amber-weak: #fdf3e3; --red: #dc2626; --red-weak: #fdeaea;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.6;
+  }
+  /* ===== 顶栏 ===== */
+  .topbar {
+    background: #fff; border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .topbar-in { max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; height: 60px; gap: 28px; }
+  .brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .brand-logo {
+    width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #2f6bff, #6f9bff); box-shadow: 0 4px 10px rgba(47,107,255,.25);
+  }
+  .brand-copy b { display: block; font-size: 15px; line-height: 1.2; }
+  .brand-copy span { font-size: 10px; letter-spacing: .12em; color: var(--sub); }
+  .nav { display: flex; gap: 4px; flex: 1; }
+  .nav a {
+    padding: 7px 14px; border-radius: 8px; color: #475569; text-decoration: none; font-size: 14px; white-space: nowrap;
+  }
+  .nav a:hover { background: #f1f5f9; }
+  .nav a.active { background: var(--blue-weak); color: var(--blue); font-weight: 600; }
+  .nav a .badge {
+    margin-left: 6px; font-size: 10px; color: var(--amber); border: 1px solid #fcd9a8; background: var(--amber-weak);
+    padding: 1px 6px; border-radius: 999px; vertical-align: 1px;
+  }
+  .top-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); background: #fff; color: #475569; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot-ok { background: var(--green); box-shadow: 0 0 0 3px var(--green-weak); }
+  .dot-bad { background: var(--red); box-shadow: 0 0 0 3px var(--red-weak); }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: #1e293b; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; }
+  /* ===== 主体 ===== */
+  .main { max-width: 1200px; margin: 0 auto; padding: 24px; }
+  /* Hero */
+  .hero {
+    background: linear-gradient(120deg, #eaf1ff 0%, #f6f9ff 55%, #eef6ff 100%);
+    border: 1px solid #dbe6ff; border-radius: 16px; padding: 26px 30px;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+  }
+  .hero h1 { font-size: 22px; margin-bottom: 4px; }
+  .hero p { color: var(--sub); font-size: 13px; }
+  .hero-stats { display: flex; gap: 22px; margin-top: 14px; }
+  .hero-stat b { font-size: 18px; color: var(--blue); margin-right: 5px; }
+  .hero-stat span { font-size: 12px; color: var(--sub); }
+  .hero-btns { display: flex; gap: 10px; }
+  .btn { border: 0; border-radius: 9px; padding: 10px 18px; font-size: 14px; cursor: pointer; font-family: inherit; }
+  .btn-primary { background: var(--blue); color: #fff; box-shadow: 0 4px 12px rgba(47,107,255,.3); }
+  .btn-primary:hover { background: #2459e0; }
+  .btn-outline { background: #fff; color: var(--blue); border: 1px solid #bcd0ff; }
+  .btn-outline:hover { background: var(--blue-weak); }
+  /* 模块卡片 */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px;
+    display: flex; flex-direction: column; position: relative; box-shadow: 0 1px 3px rgba(15,23,42,.04);
+  }
+  .card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .card-icon { width: 42px; height: 42px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .ci-blue { background: var(--blue-weak); color: var(--blue); }
+  .ci-green { background: var(--green-weak); color: var(--green); }
+  .ci-gray { background: #f1f5f9; color: #94a3b8; }
+  .card-head h3 { font-size: 15px; }
+  .card-head small { color: var(--sub); font-size: 12px; display: block; font-weight: 400; }
+  .card-desc { color: var(--sub); font-size: 13px; min-height: 40px; }
+  .card-body { flex: 1; margin-top: 10px; }
+  .tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; }
+  .tag-ok { background: var(--green-weak); color: var(--green); }
+  .tag-warn { background: var(--amber-weak); color: var(--amber); }
+  .tag-muted { background: #f1f5f9; color: #64748b; }
+  .tag-plan { position: absolute; top: 14px; right: 14px; background: var(--amber-weak); color: var(--amber); font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid #fcd9a8; }
+  .mini-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .mini-row:last-child { border-bottom: 0; }
+  .mini-row .name { font-weight: 500; }
+  .card-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .btn-sm { padding: 7px 13px; font-size: 13px; border-radius: 8px; }
+  .btn-disabled { background: #f1f5f9; color: #94a3b8; border: 1px solid var(--line); cursor: not-allowed; }
+  /* 下半区 */
+  .grid2 { display: grid; grid-template-columns: 5fr 7fr; gap: 16px; margin-top: 16px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .panel-head h3 { font-size: 15px; }
+  .panel-head a { color: var(--blue); font-size: 12px; text-decoration: none; }
+  .env-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+  .env-row:last-child { border-bottom: 0; }
+  .env-name { font-weight: 600; width: 118px; flex-shrink: 0; }
+  .env-addr { color: var(--sub); font-size: 12px; font-family: ui-monospace, Menlo, monospace; }
+  .env-row .spacer { flex: 1; }
+  .tl { position: relative; padding-left: 4px; }
+  .tl-item { display: flex; gap: 12px; padding: 8px 0; }
+  .tl-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 7px; flex-shrink: 0; }
+  .tl-main { flex: 1; font-size: 13px; }
+  .tl-meta { color: #94a3b8; font-size: 12px; }
+  .tl-main a { color: var(--blue); text-decoration: none; margin-left: 8px; font-size: 12px; }
+  .footer { max-width: 1200px; margin: 18px auto 26px; padding: 0 24px; color: #94a3b8; font-size: 12px; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <span class="brand-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 6h5l2 3h9v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6z" fill="#fff"/><path d="M4 9h4l2 3h8" stroke="#2f6bff" stroke-width="1.4" fill="none"/></svg>
+        </span>
+        <span class="brand-copy"><b>FDE 工程师工作平台</b><span>AGENTFLOW ENGINEERING OS</span></span>
+      </div>
+      <nav class="nav">
+        <a class="active">工作台</a>
+        <a>流程迁移</a>
+        <a>AgentFlow 构建</a>
+        <a>提示词版本<span class="badge">规划中</span></a>
+        <a>系统配置</a>
+      </nav>
+      <div class="top-right">
+        <span class="pill"><span class="dot dot-ok"></span>1.0 已连接</span>
+        <span class="pill"><span class="dot dot-ok"></span>2.0 已连接</span>
+        <span class="avatar">F</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- 欢迎区 -->
+    <section class="hero">
+      <div>
+        <h1>统一入口 · 构建、迁移、治理 AgentFlow 工作流</h1>
+        <p>智能体 1.0 迁移 · 自然语言构建 · 提示词版本管理 · 全链路自动验证</p>
+        <div class="hero-stats">
+          <div class="hero-stat"><b>12</b><span>次迁移</span></div>
+          <div class="hero-stat"><b>3</b><span>次构建</span></div>
+          <div class="hero-stat"><b>6</b><span>个工作流</span></div>
+          <div class="hero-stat"><b style="color:#16a34a">正常</b><span>环境健康</span></div>
+        </div>
+      </div>
+      <div class="hero-btns">
+        <button class="btn btn-primary">新建 AgentFlow 构建</button>
+        <button class="btn btn-outline">发起流程迁移</button>
+      </div>
+    </section>
+
+    <!-- 模块卡片 -->
+    <section class="cards">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-icon ci-blue">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 7h5l2 3h11v8H3V7z" fill="currentColor"/><path d="M3 12h18" stroke="#fff" stroke-width="1.4"/></svg>
+          </span>
+          <h3>流程迁移<small>智能体 1.0 → 2.0</small></h3>
+        </div>
+        <p class="card-desc">把智能体 1.0 的流程迁移到 AgentFlow，支持普通模式四步向导与专业模式全流程管控。</p>
+        <div class="card-body">
+          <div class="mini-row">
+            <span class="name">最近迁移</span>
+            <span>11-19 18:55</span>
+          </div>
+          <div class="mini-row">
+            <span class="name">JAK00 维语对话翻译</span>
+            <span class="tag tag-ok">成功</span>
+          </div>
+          <div class="mini-row">
+            <span class="name">JC_JB_022 基础信息</span>
+            <span class="tag tag-warn">需补全 2</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm">普通模式</button>
+          <button class="btn btn-outline btn-sm">专业模式</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-icon ci-green">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2" stroke="currentColor" stroke-width="1.6"/></svg>
+          </span>
+          <h3>AgentFlow 构建<small>自然语言 → 工作流</small></h3>
+        </div>
+        <p class="card-desc">用自然语言描述业务需求，自动生成可运行的工作流，全链路校验与验证，全程可干预。</p>
+        <div class="card-body">
+          <div class="mini-row">
+            <span class="name">材料脱敏（Chatbot）</span>
+            <span class="tag tag-ok">验证通过</span>
+          </div>
+          <div class="mini-row">
+            <span class="name">起诉书 AI 评查</span>
+            <span class="tag tag-warn">构建中</span>
+          </div>
+          <div class="mini-row">
+            <span class="name">财产刑执行情况抽取</span>
+            <span class="tag tag-muted">草稿</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm">新建构建</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="tag-plan">规划中</span>
+        <div class="card-head">
+          <span class="card-icon ci-gray">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M7 4h10a2 2 0 0 1 2 2v14l-3-2-3 2-3-2-3 2V6a2 2 0 0 1 2-2z" stroke="currentColor" stroke-width="1.6"/><path d="M9 9h6M9 13h4" stroke="currentColor" stroke-width="1.6"/></svg>
+          </span>
+          <h3>提示词版本管理<small>Prompt Versioning</small></h3>
+        </div>
+        <p class="card-desc">工作流提示词版本快照、差异对比、一键回滚与发布记录，让每次提示词调整都有据可查。</p>
+        <div class="card-body">
+          <div class="mini-row"><span class="name">版本快照</span><span class="tag tag-muted">待上线</span></div>
+          <div class="mini-row"><span class="name">差异对比 / 回滚</span><span class="tag tag-muted">待上线</span></div>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-sm btn-disabled">敬请期待</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 环境健康 + 最近动态 -->
+    <section class="grid2">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>环境健康</h3>
+          <a href="#">刷新状态</a>
+        </div>
+        <div class="env-row">
+          <span class="env-name">智能体 1.0</span>
+          <span class="env-addr">192.168.1.117:27010</span>
+          <span class="spacer"></span>
+          <span class="tag tag-ok">已登录 admin</span>
+        </div>
+        <div class="env-row">
+          <span class="env-name">AgentFlow 2.0</span>
+          <span class="env-addr">192.168.1.117:1881</span>
+          <span class="spacer"></span>
+          <span class="tag tag-ok">已登录 admin</span>
+        </div>
+        <div class="env-row">
+          <span class="env-name">密钥与会话</span>
+          <span class="env-addr">AES-256-GCM · 密钥文件已就绪</span>
+          <span class="spacer"></span>
+          <span class="tag tag-ok">正常</span>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>最近动态</h3>
+          <a href="#">全部</a>
+        </div>
+        <div class="tl">
+          <div class="tl-item">
+            <span class="tl-dot" style="background:#2f6bff"></span>
+            <div class="tl-main">
+              构建「材料脱敏」验证通过，工作流 2122968024060440577 已发布
+              <span class="tl-meta">11-20 09:12</span><a href="#">详情</a>
+            </div>
+          </div>
+          <div class="tl-item">
+            <span class="tl-dot" style="background:#16a34a"></span>
+            <div class="tl-main">
+              迁移完成：JAK00 维语对话翻译，读回校验通过
+              <span class="tl-meta">11-19 18:55</span><a href="#">详情</a>
+            </div>
+          </div>
+          <div class="tl-item">
+            <span class="tl-dot" style="background:#d97706"></span>
+            <div class="tl-main">
+              迁移完成：JC_JB_022，有 2 项需补全（1 个接口降级、1 个残留变量）
+              <span class="tl-meta">11-19 17:40</span><a href="#">详情</a>
+            </div>
+          </div>
+          <div class="tl-item">
+            <span class="tl-dot" style="background:#dc2626"></span>
+            <div class="tl-main">
+              环境告警：1.0 连接中断后已恢复（持续 3 分钟）
+              <span class="tl-meta">11-19 10:26</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>FDE 工程师工作平台 · 设计稿 v1.0（2026-11-20）</span>
+    <span>普通模式 · 专业模式 · 构建 · 版本管理 · 审计</span>
+  </footer>
+</body>
+</html>

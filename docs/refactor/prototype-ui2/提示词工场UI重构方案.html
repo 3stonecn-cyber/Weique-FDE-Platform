@@ -1,0 +1,252 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--bd:#e4e9f2;--tx:#1a2230;--mu:#6b7686;--pri:#4f46e5;--ok:#16a34a;--warn:#d97706;--err:#dc2626;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.5 -apple-system,"PingFang SC",sans-serif;padding:14px}
+.h1{font-size:15px;font-weight:700;margin:0 0 2px}
+.sub{font-size:11.5px;color:var(--mu);margin:0 0 10px}
+.bad{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.baditem{flex:1 1 200px;padding:8px 11px;border-radius:9px;background:#fff1f2;border:1px solid #fecdd3;font-size:11px;color:#9f1239}
+.baditem b{display:block;font-size:11.5px;margin-bottom:2px}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:13px;overflow:hidden;margin-bottom:16px}
+.ph{display:flex;align-items:center;gap:9px;padding:9px 14px;background:linear-gradient(180deg,#fbfcff,#fff);border-bottom:1px solid var(--bd)}
+.pn{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:10.5px;font-weight:800;background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff}
+.ph b{font-size:12.5px}
+.phtag{font-size:10px;padding:1px 7px;border-radius:999px;background:#eef2ff;color:#4338ca;font-weight:650}
+.pnote{margin-left:auto;font-size:10.5px;color:var(--mu)}
+.pb{padding:12px 14px}
+
+/* ============ 新版布局 ============ */
+/* 顶部工具条 */
+.toolbar{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#fff;border:1px solid var(--bd);border-radius:12px;margin-bottom:10px;flex-wrap:wrap}
+.vsel{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid var(--bd);border-radius:8px;background:#fff;font-size:12px;font-weight:650}
+.vsel .tag{font-size:9.5px;padding:1px 5px;border-radius:4px;background:#eef2ff;color:#4338ca;font-weight:700}
+.vsel .who{font-size:10.5px;color:var(--mu);font-weight:400}
+.arrow{color:#94a3b8;font-size:12px}
+.sumchip{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 9px;border-radius:999px;font-weight:650}
+.sumchip.m{background:#fef3c7;color:#b45309}
+.sumchip.a{background:#dcfce7;color:#15803d}
+.sumchip.d{background:#fee2e2;color:#b91c1c}
+.sumchip.u{background:#f1f5f9;color:#64748b}
+.spacer{flex:1}
+.iconbtn{width:28px;height:28px;border-radius:7px;border:1px solid var(--bd);background:#fff;display:grid;place-items:center;cursor:pointer;font-size:12px;color:#64748b}
+.iconbtn.on{background:#eef2ff;border-color:#c7d2fe;color:#4338ca}
+
+/* 主体：左节点列表 + 右内容 */
+.body2{display:flex;background:#fff;border:1px solid var(--bd);border-radius:12px;overflow:hidden;min-height:520px}
+.navel{flex:0 0 216px;border-right:1px solid var(--bd);background:#fbfcff;overflow:auto}
+.navel-h{position:sticky;top:0;padding:9px 12px;background:#fbfcff;border-bottom:1px solid var(--bd);font-size:10.5px;font-weight:700;color:var(--mu);letter-spacing:.4px}
+.navitem{display:block;width:100%;text-align:left;border:none;background:transparent;padding:9px 12px;cursor:pointer;border-left:3px solid transparent;font-family:inherit}
+.navitem:hover{background:#f5f7ff}
+.navitem.on{background:#eef2ff;border-left-color:var(--pri)}
+.navitem .nm{font-size:12.5px;font-weight:650;color:var(--tx);display:flex;align-items:center;gap:6px}
+.navitem .meta{font-size:10px;color:var(--mu);margin-top:2px;display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;flex:0 0 auto}
+.dot.m{background:#f59e0b}.dot.u{background:#22c55e}.dot.n{background:#cbd5e1}
+.mini{font-size:9px;padding:0 4px;border-radius:3px;font-weight:700}
+.mini.sys{background:#ede9fe;color:#6d28d9}
+.mini.usr{background:#dbeafe;color:#1d4ed8}
+.mini.chg{background:#fef3c7;color:#b45309}
+
+/* 右内容 */
+.content{flex:1;min-width:0;display:flex;flex-direction:column}
+.chead{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.ctitle{font-size:13px;font-weight:700}
+.rolepill{font-size:9.5px;font-weight:800;padding:1px 7px;border-radius:4px}
+.rolepill.sys{background:#ede9fe;color:#6d28d9}
+.rolepill.usr{background:#dbeafe;color:#1d4ed8}
+.chgpill{font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;background:#fef3c7;color:#b45309}
+
+/* 视图切换：统一 / 并排 / 差异 */
+.vtabs{display:inline-flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden;margin-left:auto}
+.vtab{border:none;background:#fff;padding:4px 11px;font-size:11px;font-weight:650;color:#64748b;cursor:pointer;font-family:inherit;border-right:1px solid var(--bd)}
+.vtab:last-child{border-right:none}
+.vtab.on{background:#eef2ff;color:#4338ca}
+
+/* 差异视图：单一工具栏在顶部，行内极简标记 */
+.difftools{display:flex;align-items:center;gap:10px;padding:7px 14px;background:#fafbff;border-bottom:1px solid var(--bd);font-size:11px;color:var(--mu);flex-wrap:wrap}
+.sw{display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
+.sw i{width:24px;height:13px;border-radius:999px;background:#cbd5e1;position:relative;transition:.15s}
+.sw i:after{content:'';position:absolute;top:2px;left:2px;width:9px;height:9px;border-radius:50%;background:#fff;transition:.15s}
+.sw.on i{background:#16a34a}.sw.on i:after{left:13px}
+
+/* 行：行首细色条 + 极简标记，标签只出现在变更行且很轻 */
+.dl{display:flex;align-items:stretch;font-family:var(--mono);font-size:11.5px;line-height:1.72;border-bottom:1px solid #f6f8fc}
+.dl:last-child{border-bottom:none}
+.dl.add{background:#f7fef9;border-left:3px solid #22c55e}
+.dl.del{background:#fff8f8;border-left:3px solid #ef4444}
+.dl.same{border-left:3px solid transparent}
+.dl .gutter{flex:0 0 30px;display:flex;align-items:center;justify-content:center;color:#c7d2e0;font-weight:800;font-size:11px;user-select:none}
+.dl.add .gutter{color:#16a34a}.dl.del .gutter{color:#dc2626}
+.dl .ln{flex:0 0 30px;text-align:right;padding-right:6px;font-size:9.5px;color:#c2ccda;user-select:none;display:flex;align-items:center;justify-content:flex-end}
+.dl .txt{flex:1;padding:0 10px 0 4px;white-space:pre-wrap;word-break:break-word}
+.dl.del .txt{color:#7f1d1d;text-decoration:line-through;text-decoration-color:rgba(220,38,38,.3)}
+/* 行内极轻的类型徽标：仅在行末，小到不干扰 */
+.linetag{flex:0 0 auto;align-self:center;margin-right:8px;font-family:-apple-system,sans-serif;font-size:8.5px;font-weight:800;padding:0 5px;border-radius:3px;letter-spacing:.2px;user-select:none;opacity:.9}
+.linetag.a{background:#d1fae5;color:#047857}
+.linetag.d{background:#fee2e2;color:#b91c1c}
+
+/* 复制：右侧悬浮小按钮，不占行 */
+.copyfab{position:sticky;bottom:10px;align-self:flex-end;margin:0 14px 10px auto;display:inline-flex;box-shadow:0 6px 18px -6px rgba(79,70,229,.5);border-radius:8px;overflow:hidden}
+.copyfab button{border:none;background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff;font-family:inherit;font-size:11px;font-weight:700;padding:5px 11px;cursor:pointer}
+.copyfab button.caret{border-left:1px solid rgba(255,255,255,.3);padding:5px 7px;font-size:9px}
+
+/* 历史版本横向条（替代一堆卡片） */
+.vstrip{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;background:#fff;border-bottom:1px solid var(--bd)}
+.vpill{flex:0 0 auto;display:flex;flex-direction:column;gap:1px;padding:4px 9px;border:1px solid var(--bd);border-radius:8px;background:#fff;cursor:pointer;font-family:inherit;min-width:58px}
+.vpill.on{border-color:var(--pri);background:#eef2ff}
+.vpill .v{font-size:11px;font-weight:800;color:var(--tx)}
+.vpill.on .v{color:#4338ca}
+.vpill .w{font-size:9px;color:var(--mu)}
+</style></head><body>
+
+<div class="h1">提示词工场 · 多 LLM 节点查看与对比（UI 重构方案）</div>
+<div class="sub">参考「争议焦点审查」：4 个 LLM 节点 × (System + User) = 8 条提示词，每个节点提示词约 3400 字。</div>
+
+<div class="bad">
+  <div class="baditem"><b>问题1 · 层级太深</b>节点 → 版本 → System/User 三层标签切换，看一处要点击多次</div>
+  <div class="baditem"><b>问题2 · 卡片太乱</b>版本卡片一行铺满、基准/对比双栏卡、中间版本链三处都在抢注意力</div>
+  <div class="baditem"><b>问题3 · 工具太散</b>行号/类型标签/复制按钮分散在行内与行首，挤压正文且割裂阅读</div>
+</div>
+
+<!-- ============ 新方案 ============ -->
+<div class="panel">
+  <div class="ph"><span class="pn">新</span><b>方案：单栏导航 + 视图切换 + 极简差异</b>
+    <span class="phtag">推荐</span>
+    <span class="pnote">左侧节点树 · 右侧内容区 · 版本横向条 · 工具全部收到顶部</span></div>
+  <div class="pb" style="padding:0">
+
+    <!-- 顶部：版本选择 + 统计 -->
+    <div class="toolbar">
+      <span class="vsel">基准 <span class="tag">v1</span><span class="who">admin</span> ▾</span>
+      <span class="arrow">→</span>
+      <span class="vsel">对比 <span class="tag">v8</span><span class="who">admin</span> ▾</span>
+      <span class="sumchip m">修改 3</span>
+      <span class="sumchip a">新增 1</span>
+      <span class="sumchip d">移除 0</span>
+      <span class="sumchip u">未变 4</span>
+      <span class="spacer"></span>
+      <button class="iconbtn on" title="显示行号">#</button>
+      <button class="iconbtn on" title="显示变更标记">±</button>
+      <button class="iconbtn" title="仅看差异">≠</button>
+    </div>
+
+    <div class="body2">
+      <!-- 左：节点导航 -->
+      <div class="navel">
+        <div class="navel-h">LLM 节点（4）· 点击查看</div>
+        <button class="navitem on">
+          <div class="nm"><span class="dot m"></span>审查焦点组A</div>
+          <div class="meta"><span class="mini sys">S</span><span class="mini usr">U</span><span class="mini chg">改3</span><span>3400字</span></div>
+        </button>
+        <button class="navitem">
+          <div class="nm"><span class="dot u"></span>审查焦点组B</div>
+          <div class="meta"><span class="mini sys">S</span><span class="mini usr">U</span><span>3400字</span></div>
+        </button>
+        <button class="navitem">
+          <div class="nm"><span class="dot n"></span>审查焦点组C</div>
+          <div class="meta"><span class="mini sys">S</span><span class="mini usr">U</span><span>3400字</span></div>
+        </button>
+        <button class="navitem">
+          <div class="nm"><span class="dot n"></span>审查焦点组D</div>
+          <div class="meta"><span class="mini sys">S</span><span class="mini usr">U</span><span>3400字</span></div>
+        </button>
+      </div>
+
+      <!-- 右：内容 -->
+      <div class="content">
+        <!-- 版本横向条 -->
+        <div class="vstrip">
+          <button class="vpill on"><span class="v">v1</span><span class="w">admin</span></button>
+          <button class="vpill"><span class="v">v2</span><span class="w">admin</span></button>
+          <button class="vpill"><span class="v">v3</span><span class="w">平晓磊</span></button>
+          <button class="vpill"><span class="v">v4</span><span class="w">admin</span></button>
+          <button class="vpill"><span class="v">v5</span><span class="w">admin</span></button>
+          <button class="vpill"><span class="v">v6</span><span class="w">葛欣怡</span></button>
+          <button class="vpill"><span class="v">v7</span><span class="w">admin</span></button>
+          <button class="vpill"><span class="v">v8</span><span class="w">admin</span></button>
+        </div>
+
+        <!-- 内容头 -->
+        <div class="chead">
+          <span class="ctitle">审查焦点组A</span>
+          <span class="rolepill sys">SYSTEM</span>
+          <span class="chgpill">已修改 +12 −8</span>
+          <span style="font-size:10.5px;color:var(--mu)">3400 字</span>
+          <span class="vtabs">
+            <button class="vtab">统一</button>
+            <button class="vtab on">差异</button>
+            <button class="vtab">并排</button>
+          </span>
+        </div>
+
+        <!-- 差异工具（集中一处） -->
+        <div class="difftools">
+          <span class="sw on"><i></i>显示行号</span>
+          <span class="sw on"><i></i>显示标记</span>
+          <span class="sw"><i></i>仅看差异</span>
+          <span style="margin-left:auto;color:#94a3b8">共 96 行 · 变更 20 行</span>
+        </div>
+
+        <!-- 差异正文：极简 -->
+        <div>
+          <div class="dl same"><span class="gutter"> </span><span class="ln">5</span><span class="txt">你是检察机关起诉书评查专家。起诉书是检察院对外发布的权威法律文书，必须严格合规。</span></div>
+          <div class="dl same"><span class="gutter"> </span><span class="ln">6</span><span class="txt">请对照下面《检察机关起诉书制作规范指引》规则表（共54条），逐条逐项严格核查。</span></div>
+          <div class="dl same"><span class="gutter"> </span><span class="ln">7</span><span class="txt"> </span></div>
+          <div class="dl del"><span class="gutter">−</span><span class="ln">8</span><span class="txt">7. 无需输出标题，禁止输出 markdown 格式，禁止生成空行</span><span class="linetag d">v1</span></div>
+          <div class="dl add"><span class="gutter">+</span><span class="ln">8</span><span class="txt">7. 无需输出标题，禁止输出 markdown 格式，禁止生成空行；每段首行缩进两个字符</span><span class="linetag a">v8</span></div>
+          <div class="dl same"><span class="gutter"> </span><span class="ln">9</span><span class="txt"> </span></div>
+          <div class="dl same"><span class="gutter"> </span><span class="ln">10</span><span class="txt">**【输出示例（参考）】**</span></div>
+          <div class="dl same"><span class="gutter"> </span><span class="ln">11</span><span class="txt">罪犯×××于2018年12月24日被法院判处有期徒刑十三年。该犯不服提出上诉…</span></div>
+        </div>
+
+        <!-- 复制：悬浮右下，不占行 -->
+        <div class="copyfab">
+          <button>复制提示词</button>
+          <button class="caret">▾</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 并排视图示意 -->
+<div class="panel">
+  <div class="ph"><span class="pn">2</span><b>并排视图（同一节点的两个版本左右对照）</b>
+    <span class="pnote">适合逐字比对，长文本可同步滚动</span></div>
+  <div class="pb" style="padding:0">
+    <div class="difftools" style="border-top:none">
+      <span style="font-weight:700;color:#475569">审查焦点组A · SYSTEM</span>
+      <span style="margin-left:auto">v1 <span style="color:#94a3b8">admin</span>　│　v8 <span style="color:#94a3b8">admin</span></span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;font-family:var(--mono);font-size:11px;line-height:1.7">
+      <div style="border-right:1px solid var(--bd)">
+        <div style="padding:4px 10px;background:#fafbfd;font-size:10px;color:#94a3b8;font-family:-apple-system,sans-serif;font-weight:700">基准 v1</div>
+        <div style="padding:6px 10px;background:#fff8f8;color:#7f1d1d">7. 无需输出标题，禁止输出 markdown 格式，禁止生成空行</div>
+        <div style="padding:6px 10px">8. 输出格式要求…</div>
+      </div>
+      <div>
+        <div style="padding:4px 10px;background:#fafbfd;font-size:10px;color:#94a3b8;font-family:-apple-system,sans-serif;font-weight:700">对比 v8</div>
+        <div style="padding:6px 10px;background:#f7fef9;color:#14532d">7. 无需输出标题，禁止输出 markdown 格式，禁止生成空行；每段首行缩进两个字符</div>
+        <div style="padding:6px 10px">8. 输出格式要求…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 统一视图 -->
+<div class="panel">
+  <div class="ph"><span class="pn">3</span><b>统一视图（默认，只看当前版本，无差异噪音）</b>
+    <span class="pnote">日常查看提示词用这个，干净</span></div>
+  <div class="pb" style="padding:0">
+    <div class="chead" style="border-top:none">
+      <span class="ctitle">审查焦点组A</span><span class="rolepill usr">USER</span>
+      <span style="font-size:10.5px;color:#94a3b8">41 字</span>
+      <span class="vtabs"><button class="vtab on">统一</button><button class="vtab">差异</button><button class="vtab">并排</button></span>
+    </div>
+    <div style="padding:10px 14px;font-family:var(--mono);font-size:11.5px;line-height:1.75;background:#fcfdff">
+      请审查以下案件的争议焦点，并按 A/B/C/D 四组分别输出。
+    </div>
+  </div>
+</div>
+
+</body></html>

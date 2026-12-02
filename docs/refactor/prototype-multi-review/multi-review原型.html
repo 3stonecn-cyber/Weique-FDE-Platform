@@ -1,0 +1,183 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>multi-review 场景蓝图原型</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--border:#e3e8f0;--text:#1f2733;--muted:#6b7686;--primary:#2563eb;--ok:#16a34a;--warn:#d97706;--err:#dc2626;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,"PingFang SC",sans-serif}
+.wrap{padding:16px 20px;max-width:1660px;margin:0 auto}
+.hero{border-radius:14px;padding:16px 22px;background:linear-gradient(135deg,#6d28d9,#4f46e5 38%,#2563eb 72%,#0ea5e9);color:#fff;margin-bottom:14px;position:relative;overflow:hidden}
+.hero:before{content:'';position:absolute;inset:0;background:radial-gradient(420px 180px at 82% -30%,rgba(255,255,255,.28),transparent 70%)}
+.hero h1{margin:0;font-size:19px;position:relative}.hero p{margin:4px 0 0;font-size:12.5px;color:rgba(255,255,255,.9);position:relative}
+.badges{margin-top:8px;position:relative}.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:650;background:rgba(255,255,255,.16);margin-right:6px}
+.grid{display:grid;grid-template-columns:56px 300px minmax(0,1fr) 440px;gap:14px;align-items:start}
+.rail{background:#fff;border:1px solid var(--border);border-radius:14px;padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.ri{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:var(--muted)}
+.ri.on{background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff}
+.card{background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.head{display:flex;align-items:center;gap:10px;padding:12px 15px;border-bottom:1px solid var(--border);min-height:54px}
+.head h3{margin:0;font-size:14.5px;font-weight:700}.grow{flex:1}.hint{font-size:11.5px;color:var(--muted)}
+.body{padding:13px 15px}
+.bp{padding:11px 13px;border:1px solid var(--border);border-radius:11px;margin-bottom:9px;cursor:pointer}
+.bp.on{border-color:#4f46e5;background:linear-gradient(135deg,rgba(109,40,217,.07),rgba(14,165,233,.07));box-shadow:0 8px 20px -16px rgba(79,70,229,.8)}
+.bp b{font-size:13px}.bp .t{font-size:11.5px;color:var(--muted);margin-top:2px}
+.badge2{display:inline-block;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:650;background:#eef2ff;color:#4338ca;margin-right:4px}
+.badge2.ok{background:#dcfce7;color:#15803d}
+.lab{font-size:11.5px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:6px;margin:10px 0 5px}
+.btn{height:32px;padding:0 12px;border-radius:9px;font-size:12.5px;font-weight:600;border:1px solid var(--border);background:#fff;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.btn-sm{height:26px;padding:0 8px;font-size:11.5px;border-radius:7px}
+.btn-primary{background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff;border-color:transparent;box-shadow:0 8px 18px -10px rgba(79,70,229,.65)}
+.btn-warn{background:#fff7ed;color:#c2410c;border-color:#fed7aa}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:6px 7px;font-size:10.5px;color:var(--muted);background:#fafbfd;font-weight:650;white-space:nowrap}
+td{padding:5px 7px;border-top:1px solid #f1f5f9;vertical-align:top}
+.mono{font-family:var(--mono);font-size:11px}
+.tag{display:inline-block;padding:0 6px;border-radius:5px;font-size:10.5px;font-weight:650;background:#eef2ff;color:#4338ca}
+.tag.v9{background:#fef3c7;color:#b45309}
+.del{color:#dc2626;cursor:pointer;font-weight:700}
+.kv{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.k{background:#fafbfd;border:1px solid var(--border);border-radius:10px;padding:9px 12px}
+.k .n{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.k .l{font-size:11px;color:var(--muted)}
+.pipe{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11px;line-height:1.6}
+.step{padding:4px 8px;border-radius:7px;background:#f1f5f9;color:#334155;font-weight:600}
+.step.p{background:#ede9fe;color:#6d28d9}.step.a{background:#fef3c7;color:#b45309}.step.e{background:#dcfce7;color:#15803d}
+.arrow{color:#94a3b8}
+.g{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:9px;font-size:12px;margin-bottom:5px;cursor:pointer}
+.g.ok{background:rgba(22,163,74,.07);color:#15803d}
+.g.bad{background:rgba(220,38,38,.08);color:#b91c1c;border:1px solid rgba(220,38,38,.3)}
+.g .ico{font-weight:800}
+.g .fix{font-size:11px;opacity:.8}
+.sel{height:32px;padding:0 10px;border:1px solid var(--border);border-radius:9px;font-size:12.5px;background:#fff;display:flex;align-items:center;justify-content:space-between}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.switch{width:34px;height:18px;border-radius:999px;background:#e2e8f0;position:relative;cursor:pointer;display:inline-block;margin-left:auto}
+.switch.on{background:#16a34a}
+.switch:after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.15s}
+.switch.on:after{left:18px}
+.foot{display:flex;gap:8px;padding:12px 15px;border-top:1px solid var(--border);background:#fafbfd;border-radius:0 0 14px 14px}
+</style></head><body><div class="wrap">
+
+<div class="hero"><h1>AI 构建 · 场景蓝图「证据分项审查」</h1>
+<p>结构固定、参数可变：一份骨架，N 项复用。改审查项 / 子流程版本 / 收尾策略都不改代码。</p>
+<div class="badges"><span class="badge">multi-review · v1.0</span><span class="badge">N 范围 2–50</span><span class="badge">已验收</span></div></div>
+
+<div class="grid">
+  <div class="rail">
+    <div class="ri"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" stroke="currentColor" stroke-width="1.7"/></svg></div>
+    <div class="ri on"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M12 3l2.6 5.6 6.4.7-4.8 4.2 1.3 6.2L12 16.6 6.5 19.7l1.3-6.2L3 9.3l6.4-.7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></div>
+    <div class="ri"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M4 20h4l10-10a2.8 2.8 0 0 0-4-4L4 16v4z" stroke="currentColor" stroke-width="1.7"/></svg></div>
+    <div class="ri"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><rect x="3" y="4.5" width="18" height="15" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M7.5 9.5l2.5 2.5-2.5 2.5M12.5 14.5h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+
+  <!-- 蓝图库 -->
+  <div class="card"><div class="head"><h3>蓝图库</h3><span class="grow"></span><span class="hint">5 个</span></div>
+    <div class="body">
+      <div class="bp on"><b>证据分项审查</b><div class="t">N 项并行 → 子流程 ×N → 聚合 → 条件收尾</div><div style="margin-top:6px"><span class="badge2 ok">已验证</span><span class="badge2">19 项现场</span></div></div>
+      <div class="bp"><b>材料文书优化</b><div class="t">输入→人工→LLM→渲染→回复</div></div>
+      <div class="bp"><b>起诉书 AI 评查</b><div class="t">OCR→评查→双文书输出</div></div>
+      <div class="bp"><b>材料脱敏</b><div class="t">规则+模型两级脱敏</div></div>
+      <div class="bp"><b>讯问提纲生成</b><div class="t">OCR→提纲→docx</div></div>
+    </div>
+  </div>
+
+  <!-- 参数表单 -->
+  <div class="card"><div class="head"><h3>参数</h3><span class="grow"></span><span class="hint" id="ncount">19 个审查项</span></div>
+    <div class="body">
+      <div class="lab">审查项清单（code / 缩写 / 名称 / 关键词 / 子流程版本）<span class="btn btn-sm" id="add">＋ 添加一项</span></div>
+      <div style="max-height:215px;overflow:auto;border:1px solid var(--border);border-radius:10px">
+        <table id="items"><thead><tr><th>code</th><th>缩写</th><th>名称</th><th>关键词</th><th>子流程版本</th><th></th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="frow" style="margin-top:10px">
+        <div><div class="lab" style="margin-top:0">共享前置（OCR 子流程）</div><div class="sel">获取材料ocr · v3 ▾</div></div>
+        <div><div class="lab" style="margin-top:0">取材接口</div><div class="sel">批量材料匹配 ▾</div></div>
+      </div>
+      <div class="frow" style="margin-top:8px">
+        <div><div class="lab" style="margin-top:0">收尾策略</div><div class="sel">单选只回该项 / 多项回全部 ▾</div></div>
+        <div><div class="lab" style="margin-top:0">被害人线索支线 <span class="switch" id="victimSwitch"></span></div><div style="font-size:11px;color:var(--muted)">第二版开放（7 节点子图，回接 3.3 项）</div></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <span class="btn btn-primary" style="height:34px;padding:0 16px">生成到任务</span>
+        <span class="btn">预览 DSL</span>
+        <span class="btn btn-warn" id="breakFanout">模拟：分支错位</span>
+        <span class="btn btn-warn" id="breakVersion">模拟：版本不存在</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 实时预览 -->
+  <div class="card"><div class="head"><h3>实时预览</h3><span class="grow"></span><span class="hint">实例化结果</span></div>
+    <div class="body">
+      <div class="kv"><div class="k"><div class="n" id="pvNodes">50</div><div class="l">节点</div></div>
+      <div class="k"><div class="n" id="pvEdges">67</div><div class="l">连线</div></div>
+      <div class="k"><div class="n" id="pvErr">0</div><div class="l">阻断</div></div></div>
+      <div class="lab" style="margin-top:0">结构</div>
+      <div class="pipe" id="pipe"></div>
+      <div class="lab">Guard（点红项定位参数）</div>
+      <div id="guards"></div>
+      <div class="foot" style="margin-top:10px;border-radius:10px"><span style="font-size:11.5px;color:var(--muted)">节点 = 12 + 2N · 连线 = 3N + 10（N=19 → 50/67，与现场 DSL 一致）</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ITEMS = [
+ {code:'2.1',key:'wz',name:'物证审查',kw:'扣押决定书、扣押笔录、扣押清单',ver:'v1'},
+ {code:'3.1',key:'wfxwfxsj',name:'违法行为发现时间',kw:'受案登记表、接处警登记表',ver:'v1'},
+ {code:'3.2',key:'bbqsrjbxx',name:'被不起诉人基本信息',kw:'不起诉决定书、户籍…',ver:'v1'},
+ {code:'3.3',key:'bhrjbxx',name:'被害人基本信息',kw:'起诉意见书、询问笔录…',ver:'v9'},
+ {code:'3.4',key:'daqk',name:'到案情况',kw:'到案经过、抓获经过…',ver:'v1'},
+ {code:'3.5',key:'kycfdj',name:'扣押、查封、冻结',kw:'扣押决定书、查封…',ver:'v1'},
+ {code:'3.6',key:'tjpcljqk',name:'调解、赔偿、谅解',kw:'调解、谅解、收条…',ver:'v1'},
+ {code:'3.7',key:'jjwl',name:'经济往来',kw:'银行流水、支付记录…',ver:'v1'},
+ {code:'3.8',key:'qt',name:'其他',kw:'说明、证明',ver:'v1'},
+ {code:'4.1',key:'bbqsrgshbj',name:'被不起诉人供述和辩解',kw:'讯问笔录、询问笔录…',ver:'v1'},
+ {code:'5.1',key:'bhrcs',name:'被害人陈述',kw:'询问笔录、被害人笔录…',ver:'v1'},
+ {code:'6.1',key:'zrzy',name:'证人证言',kw:'询问笔录、证人证言…',ver:'v1'},
+ {code:'7.1',key:'jdyj',name:'鉴定意见',kw:'鉴定、检验报告…',ver:'v1'},
+ {code:'8.1',key:'xcky',name:'现场勘验',kw:'现场勘验、现场勘查',ver:'v1'},
+ {code:'8.2',key:'br',name:'辨认',kw:'辨认、指认',ver:'v1'},
+ {code:'8.3',key:'jc',name:'检查',kw:'检查笔录',ver:'v1'},
+ {code:'8.4',key:'tqsc',name:'提取、搜查',kw:'提取、搜查',ver:'v1'},
+ {code:'8.5',key:'zcsy',name:'侦查实验',kw:'侦查实验',ver:'v1'},
+ {code:'9.1',key:'dzsj',name:'电子数据',kw:'审查报告',ver:'v1'},
+];
+let badFanout = false, badVersion = false, n = ITEMS.length;
+const tbody = document.querySelector('#items tbody');
+function render(){
+  tbody.innerHTML = '';
+  ITEMS.forEach((it,i)=>{
+    const tr = document.createElement('tr');
+    const vcls = it.ver === 'v9' ? 'tag v9' : 'tag';
+    tr.innerHTML = `<td class="mono">${it.code}</td><td class="mono">${it.key}</td><td>${it.name}</td><td style="font-size:11px">${it.kw}</td><td><span class="${vcls}">${it.ver}</span></td><td><span class="del" data-i="${i}">✕</span></td>`;
+    tbody.appendChild(tr);
+  });
+  n = ITEMS.length;
+  document.querySelector('#ncount').textContent = n + ' 个审查项';
+  document.querySelector('#pvNodes').textContent = 12 + 2*n;
+  document.querySelector('#pvEdges').textContent = 3*n + 10;
+  renderPipe(); renderGuards();
+}
+function renderPipe(){
+  const el = document.querySelector('#pipe');
+  el.innerHTML = `<span class="step">start</span><span class="arrow">→</span><span class="step">校验审查项</span><span class="arrow">→</span><span class="step">取材</span><span class="arrow">→</span><span class="step">整理</span><span class="arrow">→</span><span class="step">OCR loop</span><span class="arrow">→</span><span class="step p">parallel ×${n}</span><span class="arrow">→</span><span class="step">sub ×${n}</span><span class="arrow">→</span><span class="step a">aggregate</span><span class="arrow">→</span><span class="step">清洗</span><span class="arrow">→</span><span class="step p">condition ×${n+1}</span><span class="arrow">→</span><span class="step e">end ×${n+1}</span>`;
+}
+function renderGuards(){
+  const g = document.querySelector('#guards');
+  const f1 = !badFanout, f2 = !badFanout, f3 = !badVersion, f4 = true, f5 = true;
+  const errs = (f1&&f2&&f3&&f4&&f5)?0:1;
+  document.querySelector('#pvErr').textContent = errs;
+  document.querySelector('#pvErr').style.color = errs?'var(--err)':undefined;
+  g.innerHTML = [
+    {ok:f1, n:'FANOUT_MATCH', d:`parallel 分支(${badFanout?n:n}) = 出边(${badFanout?n-1:n}) = aggregate 入边(${n})`, fix:'对齐分支数'},
+    {ok:f2, n:'CONDITION_MATCH', d:`条件(${n+1}) = 出边(${n+1}) = end(${n+1})`, fix:'条件与 end 一一对应'},
+    {ok:f3, n:'SUBFLOW_VERSION', d: badVersion?'3.3 项 versionId 在平台不存在':'19 项 versionId 均真实存在（含 3.3 v9）', fix:'核对子流程版本'},
+    {ok:f4, n:'END_SINGLE_IN', d:'每个 end 恰 1 条入边', fix:''},
+    {ok:f5, n:'AGG_ONLY_MULTI_IN', d:'仅 aggregate 多入边', fix:''},
+  ].map(x=>`<div class="g ${x.ok?'ok':'bad'}" title="${x.fix}"><span class="ico">${x.ok?'✓':'✕'}</span><span><b>${x.n}</b>　${x.d}</span></div>`).join('');
+}
+document.querySelector('#add').onclick = ()=>{ ITEMS.push({code:'9.2',key:'new'+ITEMS.length,name:'新审查项',kw:'待填',ver:'v1'}); render(); };
+tbody.addEventListener('click', e=>{ if(e.target.classList.contains('del')){ ITEMS.splice(+e.target.dataset.i,1); render(); } });
+document.querySelector('#breakFanout').onclick = ()=>{ badFanout = !badFanout; render(); };
+document.querySelector('#breakVersion').onclick = ()=>{ badVersion = !badVersion; render(); };
+document.querySelector('#victimSwitch').onclick = function(){ this.classList.toggle('on'); };
+render();
+</script>
+</body></html>

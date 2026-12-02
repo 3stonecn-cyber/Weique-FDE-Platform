@@ -1,0 +1,218 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>AgentFlow 构建 · 一体化工作区原型（我的建议方案）</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--border:#e3e8f0;--text:#1f2733;--muted:#6b7686;--primary:#2563eb;--ok:#16a34a;--warn:#d97706;--err:#dc2626;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,"PingFang SC",sans-serif}
+.wrap{display:flex;flex-direction:column;height:100vh}
+/* 顶栏 */
+.topbar{display:flex;align-items:center;gap:14px;padding:12px 20px;background:#fff;border-bottom:1px solid var(--border)}
+.topbar .logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.topbar h1{font-size:15px;margin:0;font-weight:700}.topbar .sub{font-size:12px;color:var(--muted)}
+.topbar .grow{flex:1}
+.typepill{padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:650;background:#eef2ff;color:#4338ca}
+.status{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;font-size:12.5px;font-weight:650}
+.status.ok{background:rgba(22,163,74,.1);color:#15803d}
+.status.err{background:rgba(220,38,38,.1);color:#b91c1c}
+.status:before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
+/* 主区 */
+.main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:14px;padding:14px 20px;overflow:auto;min-height:0}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.05);display:flex;flex-direction:column;min-height:0}
+.head{display:flex;align-items:center;gap:10px;padding:11px 15px;border-bottom:1px solid var(--border)}
+.head h3{margin:0;font-size:13.5px;font-weight:700}.grow{flex:1}.hint{font-size:11px;color:var(--muted)}
+.body{padding:12px 15px}
+.lab{font-size:11.5px;font-weight:600;color:var(--muted);margin:10px 0 5px}.lab:first-child{margin-top:0}
+.inp,.sel{height:32px;padding:0 10px;border:1px solid var(--border);border-radius:8px;font-size:12.5px;background:#fff;display:flex;align-items:center;color:var(--text)}
+.sel{justify-content:space-between}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.radio{display:flex;gap:14px;font-size:12.5px}.radio label{display:flex;align-items:center;gap:5px}
+/* 表格 */
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:6px 7px;font-size:10.5px;color:var(--muted);background:#fafbfd;font-weight:650;white-space:nowrap;position:sticky;top:0}
+td{padding:6px 7px;border-top:1px solid #f1f5f9;vertical-align:top}
+.mono{font-family:var(--mono);font-size:11px}
+.tag{display:inline-block;padding:0 6px;border-radius:5px;font-size:10px;font-weight:650;background:#eef2ff;color:#4338ca}
+.tag.v9{background:#fef3c7;color:#b45309}
+.del{color:#dc2626;cursor:pointer;font-weight:700}
+.row:hover td{background:#fafbff}
+/* 骨架卡 */
+.skel{border:1px solid var(--border);border-radius:11px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.skel.on{border-color:#4f46e5;background:linear-gradient(135deg,rgba(109,40,217,.07),rgba(14,165,233,.07))}
+.skel b{font-size:12.5px}.skel .d{font-size:11px;color:var(--muted);margin-top:2px}
+/* 三段结构 */
+.seg{border:1px solid var(--border);border-radius:11px;margin-bottom:10px;overflow:hidden}
+.seg-h{display:flex;align-items:center;gap:8px;padding:7px 11px;font-size:11.5px;font-weight:650;background:#fafbfd}
+.seg-h .n{width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff;display:grid;place-items:center;font-size:10px}
+.seg-h .cnt{margin-left:auto;font-size:10.5px;color:var(--muted);font-weight:400}
+.seg-b{padding:8px 11px}
+.node{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border-radius:6px;background:#f1f5f9;color:#334155;font-size:11px;font-weight:600;margin:2px 2px 2px 0}
+.node.flow{background:#ede9fe;color:#6d28d9}.node.agg{background:#fef3c7;color:#b45309}.node.end{background:#dcfce7;color:#15803d}
+.arrow{color:#94a3b8;font-size:11px}
+.branch{display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:7px;font-size:11.5px;margin:2px 0}
+.branch:hover{background:#fafbff}
+.branch .code{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.branch .arrow{font-size:10px}
+.branch .v{font-size:10px;font-weight:650;padding:0 5px;border-radius:4px;background:#eef2ff;color:#4338ca}
+.branch .v9{background:#fef3c7;color:#b45309}
+/* 底部固定条 */
+.footer{display:flex;align-items:center;gap:10px;padding:11px 20px;background:#fff;border-top:1px solid var(--border)}
+.footer .grow{flex:1}
+.btn{height:34px;padding:0 15px;border-radius:9px;font-size:13px;font-weight:600;border:1px solid var(--border);background:#fff;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.btn-primary{background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff;border-color:transparent;box-shadow:0 8px 18px -10px rgba(79,70,229,.65)}
+.btn-soft{background:rgba(37,99,235,.1);color:#2563eb;border-color:rgba(37,99,235,.25)}
+.btn-warn{background:#fff7ed;color:#c2410c;border-color:#fed7aa}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.chk b{font-weight:700}
+.chk .dot{width:8px;height:8px;border-radius:50%}
+</style></head><body><div class="wrap">
+
+<div class="topbar">
+  <span class="logo">A</span>
+  <div><h1>证据分项审查</h1><div class="sub">AgentFlow 构建 · 一体化工作区</div></div>
+  <span class="typepill">WorkFlow</span>
+  <span class="grow"></span>
+  <span class="status ok" id="topStatus">校验通过 · 0 阻断</span>
+</div>
+
+<div class="main">
+  <!-- 左：参数区 -->
+  <div class="col">
+    <div class="card">
+      <div class="head"><h3>基本信息</h3><span class="grow"></span><span class="hint">场景已自动识别</span></div>
+      <div class="body">
+        <div class="r2">
+          <div><div class="lab">名称</div><div class="inp">证据分项审查</div></div>
+          <div><div class="lab">编码</div><div class="inp mono">test_evidence19</div></div>
+        </div>
+        <div class="lab">应用类型</div>
+        <div class="radio"><label><input type="radio" name="t" checked>WorkFlow</label><label><input type="radio" name="t">Chatbot</label><label><input type="radio" name="t">SubAgent</label></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head"><h3>骨架</h3><span class="grow"></span><span class="hint">推荐</span></div>
+      <div class="body">
+        <div class="skel on"><b>分项并行审查</b><div class="d">前置 → parallel×N → 子流程×N → 聚合 → 条件收尾（N+1 end）</div></div>
+        <div class="skel"><b>线性 + 人工确认</b><div class="d">输入 → 人工 → LLM → 渲染 → 回复</div></div>
+        <div class="skel"><b>自定义</b><div class="d">空白画布自由编排</div></div>
+      </div>
+    </div>
+
+    <div class="card" style="flex:1;min-height:0">
+      <div class="head"><h3>分项清单</h3><span class="grow"></span><span class="hint" id="ncount">19 项 · 一行 = 一路并行</span></div>
+      <div class="body" style="flex:1;overflow:auto">
+        <div style="display:flex;gap:6px;margin-bottom:8px"><span class="btn btn-soft" style="height:28px;font-size:12px" id="add">＋ 添加一项</span><span class="btn" style="height:28px;font-size:12px">批量粘贴解析</span></div>
+        <table id="items"><thead><tr><th>code</th><th>缩写</th><th>名称</th><th>关键词</th><th>版本</th><th></th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head"><h3>依赖</h3><span class="grow"></span></div>
+      <div class="body">
+        <div class="sel" style="margin-bottom:8px">审查子流程：证据分项审查 ▾</div>
+        <div class="sel" style="margin-bottom:8px">OCR 子流程：获取材料ocr · v3 ▾</div>
+        <div class="sel" style="margin-bottom:8px">取材接口：批量材料匹配 ▾</div>
+        <div class="sel">收尾策略：单选只回该项 / 多项回全部 ▾</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右：三段结构实时预览 -->
+  <div class="col">
+    <div class="card" style="flex:1;min-height:0">
+      <div class="head"><h3>结构实时预览</h3><span class="grow"></span><span class="hint" id="pvs">50 节点 · 67 连线</span></div>
+      <div class="body" style="flex:1;overflow:auto">
+        <div class="seg">
+          <div class="seg-h"><span class="n">1</span>前置（共享上下文）<span class="cnt">7 节点 · 固定</span></div>
+          <div class="seg-b">
+            <span class="node">start</span><span class="arrow">→</span><span class="node">校验审查项</span><span class="arrow">→</span><span class="node">准备取材名称</span><span class="arrow">→</span><span class="node">批量材料匹配</span><span class="arrow">→</span><span class="node">整理文件</span><span class="arrow">→</span><span class="node">共享OCR loop</span><span class="arrow">→</span><span class="node">解析OCR</span>
+          </div>
+        </div>
+        <div class="seg">
+          <div class="seg-h"><span class="n">2</span>并行分项<span class="cnt" id="seg2cnt">19 路 = 19 子流程 + 1 aggregate</span></div>
+          <div class="seg-b" id="branches"></div>
+        </div>
+        <div class="seg">
+          <div class="seg-h"><span class="n">3</span>收尾<span class="cnt" id="seg3cnt">清洗 → 条件 20 路 → end ×20</span></div>
+          <div class="seg-b">
+            <span class="node agg">aggregate(all)</span><span class="arrow">→</span><span class="node">清洗汇总</span><span class="arrow">→</span><span class="node flow">condition×20</span><span class="arrow">→</span><span class="node end">end×19 + end全部</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head"><h3>校验（实时）</h3><span class="grow"></span><span class="hint" id="guardsum">5 Guard · 0 阻断</span></div>
+      <div class="body" id="guards"></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <span class="chk"><span class="dot" style="background:var(--ok)" id="chkErr"></span><b id="errTxt">0 阻断</b> / <span id="warnTxt">0 提醒</span></span>
+  <span class="grow"></span>
+  <span class="btn btn-warn" id="breakFanout">模拟：分支错位</span>
+  <span class="btn btn-warn" id="breakVersion">模拟：版本不存在</span>
+  <span class="btn">保存草稿</span>
+  <span class="btn btn-primary">发布</span>
+  <span class="btn">验证</span>
+</div>
+
+<script>
+const ITEMS=[
+ {code:'2.1',key:'wz',name:'物证审查',kw:'扣押决定书、扣押笔录',ver:'v1'},
+ {code:'3.1',key:'wfxwfxsj',name:'违法行为发现时间',kw:'受案登记表',ver:'v1'},
+ {code:'3.2',key:'bbqsrjbxx',name:'被不起诉人基本信息',kw:'不起诉决定书、户籍',ver:'v1'},
+ {code:'3.3',key:'bhrjbxx',name:'被害人基本信息',kw:'起诉意见书、询问笔录',ver:'v9'},
+ {code:'3.4',key:'daqk',name:'到案情况',kw:'到案经过、抓获经过',ver:'v1'},
+ {code:'3.5',key:'kycfdj',name:'扣押、查封、冻结',kw:'扣押决定书、查封',ver:'v1'},
+ {code:'3.6',key:'tjpcljqk',name:'调解、赔偿、谅解',kw:'调解、谅解、收条',ver:'v1'},
+ {code:'3.7',key:'jjwl',name:'经济往来',kw:'银行流水、支付记录',ver:'v1'},
+ {code:'3.8',key:'qt',name:'其他',kw:'说明、证明',ver:'v1'},
+ {code:'4.1',key:'bbqsrgshbj',name:'被不起诉人供述和辩解',kw:'讯问笔录、询问笔录',ver:'v1'},
+ {code:'5.1',key:'bhrcs',name:'被害人陈述',kw:'询问笔录、被害人笔录',ver:'v1'},
+ {code:'6.1',key:'zrzy',name:'证人证言',kw:'询问笔录、证人证言',ver:'v1'},
+ {code:'7.1',key:'jdyj',name:'鉴定意见',kw:'鉴定、检验报告',ver:'v1'},
+ {code:'8.1',key:'xcky',name:'现场勘验',kw:'现场勘验、现场勘查',ver:'v1'},
+ {code:'8.2',key:'br',name:'辨认',kw:'辨认、指认',ver:'v1'},
+ {code:'8.3',key:'jc',name:'检查',kw:'检查笔录',ver:'v1'},
+ {code:'8.4',key:'tqsc',name:'提取、搜查',kw:'提取、搜查',ver:'v1'},
+ {code:'8.5',key:'zcsy',name:'侦查实验',kw:'侦查实验',ver:'v1'},
+ {code:'9.1',key:'dzsj',name:'电子数据',kw:'审查报告',ver:'v1'},
+];
+let badFanout=false,badVersion=false;
+const tb=document.querySelector('#items tbody');
+function render(){
+  tb.innerHTML='';
+  ITEMS.forEach((it,i)=>{const tr=document.createElement('tr');tr.className='row';tr.innerHTML=`<td class="mono">${it.code}</td><td class="mono">${it.key}</td><td>${it.name}</td><td style="font-size:11px">${it.kw}</td><td><span class="${it.ver==='v9'?'tag v9':'tag'}">${it.ver}</span></td><td><span class="del" data-i="${i}">✕</span></td>`;tb.appendChild(tr);});
+  const n=ITEMS.length;
+  document.querySelector('#ncount').textContent=`${n} 项 · 一行 = 一路并行`;
+  document.querySelector('#pvs').textContent=`${12+2*n} 节点 · ${3*n+10} 连线`;
+  document.querySelector('#seg2cnt').textContent=`${n} 路 = ${n} 子流程 + 1 aggregate`;
+  document.querySelector('#seg3cnt').textContent=`清洗 → 条件 ${n+1} 路 → end ×${n+1}`;
+  // 并行段分支列表
+  document.querySelector('#branches').innerHTML=ITEMS.map(it=>`<div class="branch"><span class="code">${it.code}</span><span class="arrow">▸</span>sub_workflow·${it.name}<span class="v ${it.ver==='v9'?'v9':''}">${it.ver}</span></div>`).join('');
+  // guard
+  const f1=!badFanout,f2=!badFanout,f3=!badVersion;
+  const errs=(f1&&f2&&f3)?0:1;
+  document.querySelector('#guards').innerHTML=[
+   {ok:f1,n:'FANOUT_MATCH',d:`parallel(${badFanout?n-1:n}) = 出边(${n}) = aggregate入边(${n})`},
+   {ok:f2,n:'CONDITION_MATCH',d:`条件(${n+1}) = 出边(${n+1}) = end(${n+1})`},
+   {ok:f3,n:'SUBFLOW_VERSION',d:badVersion?'3.3 的 versionId 在平台不存在':'19 项 versionId 均真实（含 3.3 v9）'},
+   {ok:true,n:'END_SINGLE_IN',d:'每个 end 恰 1 条入边'},
+   {ok:true,n:'AGG_ONLY_MULTI_IN',d:'仅 aggregate 多入边'},
+  ].map(x=>`<div style="display:flex;align-items:center;gap:8px;padding:5px 9px;border-radius:8px;font-size:11.5px;margin-bottom:4px;${x.ok?'background:rgba(22,163,74,.07);color:#15803d':'background:rgba(220,38,38,.08);color:#b91c1c;border:1px solid rgba(220,38,38,.3)'}"><b>${x.ok?'✓':'✕'}</b><span><b>${x.n}</b>　${x.d}</span></div>`).join('');
+  document.querySelector('#guardsum').textContent=`5 Guard · ${errs} 阻断`;
+  document.querySelector('#errTxt').textContent=`${errs} 阻断`;
+  document.querySelector('#chkErr').style.background=errs?'var(--err)':'var(--ok)';
+  const top=document.querySelector('#topStatus');
+  top.textContent=errs?'有阻断，请先修复':'校验通过 · 0 阻断';
+  top.className='status '+(errs?'err':'ok');
+}
+tb.addEventListener('click',e=>{if(e.target.classList.contains('del')){ITEMS.splice(+e.target.dataset.i,1);render();}});
+document.querySelector('#add').onclick=()=>{ITEMS.push({code:'9.2',key:'new'+ITEMS.length,name:'新审查项',kw:'待填',ver:'v1'});render();};
+document.querySelector('#breakFanout').onclick=()=>{badFanout=!badFanout;render();};
+document.querySelector('#breakVersion').onclick=()=>{badVersion=!badVersion;render();};
+render();
+</script>
+</body></html>

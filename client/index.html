@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0B1327" />
+    <script>
+      // 主题防闪烁：首帧渲染前应用持久化主题（wmc-theme: 'light' | 'dark'）
+      try {
+        var t = localStorage.getItem('wmc-theme');
+        document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    </script>
+    <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+    <title>智能体工作流迁移控制台</title>
+    <script>
+      // 运行时配置：服务端部署在子路径时会注入真实 JSON（apiBase / embed）；
+      // 宿主平台也可在加载本页面前自行设置 window.__WMC_CONFIG__ = { apiBase, embed }。
+      window.__WMC_RUNTIME_CONFIG__ = window.__WMC_RUNTIME_CONFIG__ || "__WMC_RUNTIME_CONFIG__";
+      window.__WMC_CONFIG__ = window.__WMC_CONFIG__ ||
+        (typeof window.__WMC_RUNTIME_CONFIG__ === 'object' ? window.__WMC_RUNTIME_CONFIG__ : { apiBase: '', embed: false });
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
