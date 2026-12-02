@@ -1,3 +1,5 @@
+export type { MigrationLog, RunResult, EdgeAuditRow } from '../../shared/types';
+
 // ============ 共享类型定义 ============
 
 export interface Sys10Config {
@@ -160,20 +162,6 @@ export interface MigrationRecord {
   deletedBy?: string | null;
 }
 
-export interface MigrationLog {
-  id: number;
-  migrationId: number;
-  stage: string;
-  level: 'info' | 'warn' | 'error' | 'success';
-  message: string;
-  httpStatus: number | null;
-  bizCode: number | null;
-  durationMs: number | null;
-  requestSummary: string | null;
-  responsePreview: string | null;
-  raw: string | null;
-  createdAt: string;
-}
 
 // ============ 依赖登记 ============
 export type DepKind = 'api' | 'llm' | 'subflow' | 'loopbody';
@@ -217,19 +205,6 @@ export interface NodeMapping {
 // ============ 测试用例 / 对比记录 ============
 export interface TestCase { id: number; name: string; inputsText: string; createdAt: string }
 
-export interface RunResult {
-  system: 'v10' | 'v20';
-  requestMethod: string;
-  requestPath: string;
-  requestBody: unknown;
-  httpStatus: number | null;
-  bizCode: number | null;
-  durationMs: number | null;
-  response: unknown;
-  responseRaw: string;
-  error: string | null;
-  tokenUsage: unknown | null;
-}
 
 export type CompareVerdict = '' | '一致' | '预期差异' | '需修复';
 

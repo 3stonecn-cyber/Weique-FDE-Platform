@@ -1,4 +1,5 @@
 // 前端 API 封装：统一错误处理与类型定义
+import type { EdgeAuditRow } from '../../shared/types';
 
 // 嵌入平台运行时配置：宿主可在 index.html 中注入 window.__WMC_CONFIG__
 // 例：window.__WMC_CONFIG__ = { apiBase: '/wmc', embed: true }
@@ -279,20 +280,8 @@ export interface MigrationRecord {
   updatedAt: string;
 }
 
-export interface MigrationLog {
-  id: number;
-  migrationId: number;
-  stage: string;
-  level: 'info' | 'warn' | 'error' | 'success';
-  message: string;
-  httpStatus: number | null;
-  bizCode: number | null;
-  durationMs: number | null;
-  requestSummary: string | null;
-  responsePreview: string | null;
-  raw: string | null;
-  createdAt: string;
-}
+// MigrationLog 定义在 shared/types.ts（前后端共用）
+export type { MigrationLog, EdgeAuditRow, RunResult } from '../../shared/types';
 
 export interface NodeMapping {
   id: number;
@@ -383,14 +372,6 @@ export interface PreviewPayload {
 }
 
 /** 边展开审计：匹配 / 新增 / 移除 */
-export interface EdgeAuditRow {
-  kind: 'matched' | 'added' | 'removed';
-  sourceEdgeId: string | null;
-  sourceEdge: string | null;
-  targetEdgeId: string | null;
-  targetEdge: string | null;
-  note: string;
-}
 
 export interface EdgeAudit {
   sourceEdgeCount: number;
@@ -443,19 +424,8 @@ export interface DiffItem {
   similarity?: number;
 }
 
-export interface RunResultShape {
-  system: 'v10' | 'v20';
-  requestMethod: string;
-  requestPath: string;
-  requestBody: unknown;
-  httpStatus: number | null;
-  bizCode: number | null;
-  durationMs: number | null;
-  response: unknown;
-  responseRaw: string;
-  error: string | null;
-  tokenUsage: unknown | null;
-}
+/** 兼容旧名：对比页历史代码使用 RunResultShape */
+export type RunResultShape = import('../../shared/types').RunResult;
 
 export interface CompareRecord {
   id: number;

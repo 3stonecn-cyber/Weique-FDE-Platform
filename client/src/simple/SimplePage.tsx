@@ -1,6 +1,6 @@
 // 普通模式：面向非 IT 人员的四步迁移向导 + 历史记录（浅色友好界面）
 // 术语一律用通俗语言，每个操作都有提醒与解释；删除默认只删本地，勾选后才删 2.0 工作流。
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ThemeToggle, useTheme } from '../components/ThemeToggle';
 import { api, downloadUrl, STAGE_LABEL } from '../api';
 import type { FlowRow, ImportPreview, ConnectionStatus, V10Captcha, V10FlowList, MigrationLog, NodeMapping } from '../api';
@@ -932,18 +932,12 @@ function Step3(props: {
   );
 }
 
-// ============ 第 4 步：结果 ============
-function Step4(props: {
-  selectedFlows: FlowRow[];
-  onRestart: () => void; onViewHistory: () => void;
-  push: (m: string, k?: 'ok' | 'err' | 'warn') => void;
-}) {
+
+/** 迁移历史数据源：Step4 与 HistoryView 共用（同端点、同样错误处理与刷新语义） */
+function useMigrateHistory(): { entries: HistoryEntry[] | null; error: string | null; reload: () => void } {
   const [entries, setEntries] = useState<HistoryEntry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
-  const [detailId, setDetailId] = useState<number | null>(null);
-  const [delEntry, setDelEntry] = useState<HistoryEntry | null>(null);
-
   useEffect(() => {
     let alive = true;
     api<HistoryEntry[]>('/api/migrate/history')
@@ -951,6 +945,19 @@ function Step4(props: {
       .catch((e: any) => { if (alive) setError(e?.message ?? String(e)); });
     return () => { alive = false; };
   }, [tick]);
+  const reload = useCallback(() => setTick(t => t + 1), []);
+  return { entries, error, reload };
+}
+
+// ============ 第 4 步：结果 ============
+function Step4(props: {
+  selectedFlows: FlowRow[];
+  onRestart: () => void; onViewHistory: () => void;
+  push: (m: string, k?: 'ok' | 'err' | 'warn') => void;
+}) {
+  const { entries, error, reload } = useMigrateHistory();
+  const [detailId, setDetailId] = useState<number | null>(null);
+  const [delEntry, setDelEntry] = useState<HistoryEntry | null>(null);
 
   const rows = useMemo(() => {
     if (!entries) return [];
@@ -1047,7 +1054,7 @@ function Step4(props: {
       {detailId != null && <DetailDrawer migrationId={detailId} onClose={() => setDetailId(null)} />}
       {delEntry && (
         <DeleteModal entry={delEntry} onClose={() => setDelEntry(null)}
-          onDeleted={() => { setDelEntry(null); setTick(t => t + 1); }} push={props.push} />
+          onDeleted={() => { setDelEntry(null); reload(); }} push={props.push} />
       )}
     </section>
   );
@@ -1055,21 +1062,11 @@ function Step4(props: {
 
 // ============ 历史记录 ============
 function HistoryView(props: { push: (m: string, k?: 'ok' | 'err' | 'warn') => void }) {
-  const [entries, setEntries] = useState<HistoryEntry[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [tick, setTick] = useState(0);
+  const { entries, error, reload } = useMigrateHistory();
   const [filter, setFilter] = useState<'all' | 'success' | 'need_fill' | 'failed' | 'deleted'>('all');
   const [kw, setKw] = useState('');
   const [detailId, setDetailId] = useState<number | null>(null);
   const [delEntry, setDelEntry] = useState<HistoryEntry | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    api<HistoryEntry[]>('/api/migrate/history')
-      .then(d => { if (alive) { setEntries(d); setError(null); } })
-      .catch((e: any) => { if (alive) setError(e?.message ?? String(e)); });
-    return () => { alive = false; };
-  }, [tick]);
 
   const rows = useMemo(() => {
     if (!entries) return [];
@@ -1100,7 +1097,7 @@ function HistoryView(props: { push: (m: string, k?: 'ok' | 'err' | 'warn') => vo
             <option value="deleted">已删除</option>
           </select>
           <input className="s-input" placeholder="按编码 / 名称搜索" value={kw} onChange={e => setKw(e.target.value)} />
-          <button className="s-btn s-btn-outline" onClick={() => setTick(t => t + 1)}>刷新</button>
+          <button className="s-btn s-btn-outline" onClick={() => reload()}>刷新</button>
         </div>
         {error && <div className="s-error-box">读取失败：{error}</div>}
         {entries && rows.length === 0 && <EmptyState icon="🗂" title="没有符合条件的记录" desc="换个筛选条件试试，或先到向导里完成一次迁移。" />}
@@ -1149,7 +1146,7 @@ function HistoryView(props: { push: (m: string, k?: 'ok' | 'err' | 'warn') => vo
       {detailId != null && <DetailDrawer migrationId={detailId} onClose={() => setDetailId(null)} />}
       {delEntry && (
         <DeleteModal entry={delEntry} onClose={() => setDelEntry(null)}
-          onDeleted={() => { setDelEntry(null); setTick(t => t + 1); }} push={props.push} />
+          onDeleted={() => { setDelEntry(null); reload(); }} push={props.push} />
       )}
     </section>
   );

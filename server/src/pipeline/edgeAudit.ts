@@ -3,14 +3,8 @@
 // 因此目标边数量通常与源边不同；这里明确区分「匹配 / 新增 / 移除」三类，避免误判。
 import type { NodeMapping } from '../types';
 
-export interface EdgeAuditRow {
-  kind: 'matched' | 'added' | 'removed';
-  sourceEdgeId: string | null;
-  sourceEdge: string | null;
-  targetEdgeId: string | null;
-  targetEdge: string | null;
-  note: string;
-}
+import type { EdgeAuditRow } from '../../../shared/types';
+export type { EdgeAuditRow } from '../../../shared/types';
 
 export interface EdgeAudit {
   sourceEdgeCount: number;

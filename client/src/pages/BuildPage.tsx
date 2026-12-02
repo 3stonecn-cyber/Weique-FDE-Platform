@@ -6,7 +6,7 @@ import {
   type BuildGenerateResult, type BuildReqField, type BuildReqStep, type BuildReqInteraction,
   type LlmConfigList, type BuildChatResult, type BuildChatMessage, type ChatMsg, type ChatPatch, type FolderNode, type BuildTag,
   type BuildPlan, type BuildRepairResult, type BuildDocTemplate,
-  type PlatformWorkflow, type PlatformWorkflowImportInfo, type BuildVersionRow, type BuildVersionDetail,
+  type PlatformWorkflow, type PlatformWorkflowImportInfo, type BuildVersionRow, type BuildVersionDetail, type BuildVerifyCase,
 } from '../api';
 import { fmtTime, Spinner, useToast, useMigrationEvents, copyText } from '../components/ui';
 
@@ -1328,28 +1328,7 @@ function WorkPanel(props: {
                 </div>
               )}
             </div>
-            {verify?.cases?.length ? (
-              <div className="bd-cases">
-                {verify.cases.map(c => (
-                  <details key={c.name} className={`bd-case ${c.status === 'success' ? 'ok' : 'err'}`} open={c.status !== 'success'}>
-                    <summary>
-                      <span className={`bd-case-dot ${c.status}`} />
-                      {c.name}
-                      <span className="bd-case-meta">{c.status === 'success' ? '通过' : '未通过'}{c.durationMs ? ` · ${Math.round(c.durationMs / 1000)}s` : ''}</span>
-                    </summary>
-                    <div className="bd-case-inputs">输入：{JSON.stringify(c.inputs)}</div>
-                    {c.assertions.map((a, i) => (
-                      <div key={i} className={`bd-assert ${a.passed ? 'ok' : 'err'}`}>
-                        <span>{a.passed ? '✓' : '✕'}</span>
-                        <span className="bd-assert-name">{a.name}</span>
-                        <span className="bd-assert-actual">实际：{a.actual ?? '—'}</span>
-                      </div>
-                    ))}
-                    {c.error && <div className="bd-case-err">{c.error}</div>}
-                  </details>
-                ))}
-              </div>
-            ) : null}
+            {verify?.cases?.length ? <VerifyCaseList cases={verify.cases} /> : null}
             <LogPanel logs={props.logs} busy={!!action} title="验证运行日志（SSE 实时）" />
             {verify && Object.keys(verify.outputs ?? {}).length > 0 && (
               <div className="bd-work-card">
@@ -2218,28 +2197,7 @@ function Wizard(props: { taskId: number; templates: BuildTemplates | null; toast
                   {verifyResult.workflowRunId && <span className="bd-muted"> · run #{String(verifyResult.workflowRunId).slice(-8)}</span>}
                 </div>
               )}
-              {verifyResult?.cases?.length ? (
-                <div className="bd-cases">
-                  {verifyResult.cases.map(c => (
-                    <details key={c.name} className={`bd-case ${c.status === 'success' ? 'ok' : 'err'}`} open={c.status !== 'success'}>
-                      <summary>
-                        <span className={`bd-case-dot ${c.status}`} />
-                        {c.name}
-                        <span className="bd-case-meta">{c.status === 'success' ? '通过' : '未通过'}{c.durationMs ? ` · ${Math.round(c.durationMs / 1000)}s` : ''}</span>
-                      </summary>
-                      <div className="bd-case-inputs">输入：{JSON.stringify(c.inputs)}</div>
-                      {c.assertions.map((a, i) => (
-                        <div key={i} className={`bd-assert ${a.passed ? 'ok' : 'err'}`}>
-                          <span>{a.passed ? '✓' : '✕'}</span>
-                          <span className="bd-assert-name">{a.name}</span>
-                          <span className="bd-assert-actual">实际：{a.actual ?? '—'}</span>
-                        </div>
-                      ))}
-                      {c.error && <div className="bd-case-err">{c.error}</div>}
-                    </details>
-                  ))}
-                </div>
-              ) : null}
+              {verifyResult?.cases?.length ? <VerifyCaseList cases={verifyResult.cases} /> : null}
             </div>
           </div>
           <LogPanel logs={logs} busy={!!busy} title="验证运行日志（SSE 实时）" />
@@ -2675,6 +2633,32 @@ function HelpTab() {
         <p><b>验证卡在人工节点？</b> 验证会自动按交互点默认选项续跑；真实环境若仍停住，检查 human 出边是否带 source-0。</p>
         <p><b>删除构建任务会影响 2.0 吗？</b> 不会。删除仅清理本地记录；2.0 工作流删除不可逆，须在流程迁移模块勾选授权后才会执行。</p>
       </section>
+    </div>
+  );
+}
+
+/** 验证用例明细（步骤 2 / 步骤 3 共用，避免同一段 JSX 两处维护） */
+function VerifyCaseList({ cases }: { cases: BuildVerifyCase[] }) {
+  return (
+    <div className="bd-cases">
+      {cases.map(c => (
+        <details key={c.name} className={`bd-case ${c.status === 'success' ? 'ok' : 'err'}`} open={c.status !== 'success'}>
+          <summary>
+            <span className={`bd-case-dot ${c.status}`} />
+            {c.name}
+            <span className="bd-case-meta">{c.status === 'success' ? '通过' : '未通过'}{c.durationMs ? ` · ${Math.round(c.durationMs / 1000)}s` : ''}</span>
+          </summary>
+          <div className="bd-case-inputs">输入：{JSON.stringify(c.inputs)}</div>
+          {c.assertions.map((a, i) => (
+            <div key={i} className={`bd-assert ${a.passed ? 'ok' : 'err'}`}>
+              <span>{a.passed ? '✓' : '✕'}</span>
+              <span className="bd-assert-name">{a.name}</span>
+              <span className="bd-assert-actual">实际：{a.actual ?? '—'}</span>
+            </div>
+          ))}
+          {c.error && <div className="bd-case-err">{c.error}</div>}
+        </details>
+      ))}
     </div>
   );
 }
