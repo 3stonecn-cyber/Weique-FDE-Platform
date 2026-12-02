@@ -62,7 +62,7 @@ function withoutMock<T extends Record<string, any>>(general: T): Omit<T, 'mock'>
 }
 
 // ============ 设置 ============
-router.get('/settings', (_req, res) => {
+router.get('/settings', requirePerm('settings.view'), (_req, res) => {
   const s = getSettings();
   ok(res, {
     envLabel: s.envLabel,
@@ -1970,7 +1970,7 @@ router.get('/health', (_req, res) => ok(res, { ok: true, time: new Date().toISOS
 // ============ 提示词版本采集与管理 ============
 // 2.0 契约与字段来源见 constants.ts v20.versions/versionDetail 与 server/src/promptCollect.ts 头部注释
 
-router.post('/prompts/collect', (req, res) => {
+router.post('/prompts/collect', requirePerm('prompts.manage'), (req, res) => {
   const mode = String(req.body?.mode ?? '');
   if (mode !== 'workflow' && mode !== 'chatbot') return fail(res, 400, 'mode 必须是 workflow 或 chatbot');
   const folderIds = Array.isArray(req.body?.folderIds) ? req.body.folderIds.map((v: any) => String(v)) : undefined;
@@ -1983,7 +1983,7 @@ router.post('/prompts/collect', (req, res) => {
   }
 });
 
-router.post('/prompts/collects/:id/cancel', (req, res) => {
+router.post('/prompts/collects/:id/cancel', requirePerm('prompts.manage'), (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isFinite(id)) return fail(res, 400, 'collectId 无效');
   ok(res, { cancelled: cancelPromptCollect(id) });
@@ -2042,7 +2042,7 @@ router.get('/prompts/workflows/:id', (req, res) => {
 });
 
 // 单工作流强制重采：忽略增量标记，刷新全部已发布版本（用于新增/修正提示词后补采）
-router.post('/prompts/workflows/:id/collect', async (req, res) => {
+router.post('/prompts/workflows/:id/collect', requirePerm('prompts.manage'), async (req, res) => {
   const w = getPwWorkflow(String(req.params.id));
   if (!w) return fail(res, 404, '该工作流尚未采集，请先执行一次采集');
   if (isCollectRunning()) return fail(res, 409, '已有采集任务在执行，请稍后重试');
@@ -2113,7 +2113,7 @@ router.get('/prompts/workflows/:id/history', (req, res) => {
   ok(res, buildNodeHistory(w.id));
 });
 
-router.post('/prompts/reset', (req, res) => {
+router.post('/prompts/reset', requirePerm('prompts.manage'), (req, res) => {
   const mode = String(req.body?.mode ?? '');
   if (mode && mode !== 'workflow' && mode !== 'chatbot') return fail(res, 400, 'mode 必须是 workflow 或 chatbot');
   if (isCollectRunning()) return fail(res, 409, '采集进行中，不能清空数据');
@@ -2176,7 +2176,8 @@ function composeBuildPrompt(input: {
   env: { modelId?: string; ocrWorkflowId?: string; ocrVersionId?: string; ocrVersionNumber?: number; templateId?: string };
 }) {
   const st = getSettings();
-  const baseUrl = String(st.sys20?.url ?? 'http://192.168.1.117:1881');
+  const baseUrl = String(st.sys20?.url ?? '').trim();
+  if (!baseUrl) throw new Error('系统配置缺少 2.0 平台地址，无法生成构建提示词');
   const b = input.basic;
   const env = input.env;
   return [
@@ -2642,7 +2643,8 @@ router.post('/auth/login', async (req, res) => {
     return fail(res, r.code, r.message);
   }
   insertAudit({ userId: r.user.id, username: r.user.username, action: 'auth.login', targetType: 'user', targetId: r.user.id, method: req.method, path: req.path, ip, status: 'ok', detail: `role=${r.user.role}` });
-  const secure = String((req.headers['x-forwarded-proto'] as string) ?? '') === 'https';
+  const secure = String(process.env.WMC_COOKIE_SECURE ?? '') === '1'
+    || String(req.headers['x-forwarded-proto'] ?? '') === 'https';
   setSessionCookie(res, r.user.sid, secure);
   ok(res, {
     enabled: true,

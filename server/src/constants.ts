@@ -186,12 +186,12 @@ export const DEFAULT_SETTINGS = {
     frontendUrl: 'http://192.168.1.117:27011',
     backendUrl: 'http://192.168.1.117:27010',
     username: 'admin',
-    password: 'llm@Weique360',
+    password: '',   // 发布默认留空：凭据由部署方在「系统配置」填写，避免默认口令进发布包
   },
   sys20: {
     url: 'http://192.168.1.117:1881',
     username: 'admin',
-    password: 'admin123',
+    password: '',   // 同上
     defaultServiceAddressId: '2116503638029217793',
   },
   run10: {
