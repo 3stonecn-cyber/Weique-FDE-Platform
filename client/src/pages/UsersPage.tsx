@@ -97,7 +97,6 @@ export default function UsersPage() {
     finally { setBusy(false); }
   };
 
-  const roleName = (id: string) => roles.find(r => r.id === id)?.name ?? (id || '未授权');
   const sortedPerms = useMemo(() => perms, [perms]);
 
   return (

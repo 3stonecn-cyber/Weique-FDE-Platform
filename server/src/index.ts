@@ -5,6 +5,7 @@ import * as fs from 'node:fs';
 import express from 'express';
 import multer from 'multer';
 import { initCrypto } from './crypto';
+import { APP_VERSION } from './constants';
 import { initDb, getSettings } from './db';
 import { isMockMode } from './constants';
 import routes, { sseHandler } from './routes';
@@ -139,7 +140,7 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
 const server = app.listen(PORT, () => {
   const s = getSettings();
   console.log('==============================================');
-  console.log('  智能体工作流迁移控制台  v1.1.0');
+  console.log(`  智能体工作流迁移控制台  v${APP_VERSION}`);
   const base = BASE_PATH || '';
   console.log(`  访问地址: http://127.0.0.1:${PORT}${base}/`);
   if (BASE_PATH) console.log(`  子路径部署: BASE_PATH=${BASE_PATH}（同时兼容根路径 /api）`);

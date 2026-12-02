@@ -126,7 +126,7 @@ export async function login(kind: 'v10' | 'v20', opts?: { captcha?: string; chec
 }
 
 /** 401 时清 token 重新登录后重试一次 */
-export async function requestWithAuth<T>(kind: 'v10' | 'v20', path: string, opts: Parameters<HttpClient['request']>[1] = {}, onResult?: (r: HttpResult) => T | null): Promise<HttpResult> {
+export async function requestWithAuth<T>(kind: 'v10' | 'v20', path: string, opts: Parameters<HttpClient['request']>[1] = {}, _onResult?: (r: HttpResult) => T | null): Promise<HttpResult> {
   const client = getClient(kind);
   let res = await client.request(path, opts);
   if (res.bizCode === CONTRACTS.bizCodes.unauth || res.httpStatus === 401) {

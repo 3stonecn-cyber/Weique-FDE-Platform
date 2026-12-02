@@ -179,7 +179,7 @@ async function urlOk(url: string): Promise<boolean> {
 
 interface VerifyHandle { workflowRunId: string | null; logs: Array<{ level: string; message: string; nodeId?: string | null }>; outputs: Record<string, unknown>; resumeCount: number; failed: boolean }
 
-async function runVerifyMock(req: BuildRequirement, dsl: Dsl, inputs: Record<string, unknown>, onLog: (level: string, message: string, nodeId?: string | null) => void): Promise<VerifyHandle> {
+async function runVerifyMock(_req: BuildRequirement, dsl: Dsl, inputs: Record<string, unknown>, onLog: (level: string, message: string, nodeId?: string | null) => void): Promise<VerifyHandle> {
   const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
   onLog('info', `【仿真】发起调试运行（WMC_MOCK=1，本地仿真不访问真实 2.0），输入 ${JSON.stringify(inputs)}`);
   const nodes = dsl.nodes;

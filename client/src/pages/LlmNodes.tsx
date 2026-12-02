@@ -1,19 +1,12 @@
 // 系统配置 · 模型节点：2.0 大模型配置的添加/编辑/删除/调用测试/设为默认
 // 参考 2.0 平台 /llm 页面；数据来自 BFF /api/llm/configs（真实模式转发 2.0，Mock 模式内存仿真）
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api, LlmConfigList, LlmConfigRow, LlmTestResult } from '../api';
-import { InfoTip, Modal, useToast } from '../components/ui';
+import { InfoTip, Modal, useToast, fmtClock } from '../components/ui';
 
 const PASSWORD_MASK = '•••••••';
 
 const emptyForm = { name: '', modelName: '', endpoint: '', apiKey: '', status: '1' };
-
-function fmtTime(iso?: string): string {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleTimeString('zh-CN', { hour12: false });
-}
 
 function statusOff(v: unknown): boolean {
   const s = String(v ?? '').toLowerCase();
@@ -182,7 +175,7 @@ export function LlmNodesSection(props: { onChanged: () => void }) {
             {defaultRow
               ? <b>{defaultRow.name}<span className="llm-summary-code mono">{defaultRow.modelName}</span></b>
               : <span className="muted">未设置（AgentFlow 对话构建将提示选择）</span>}
-            {list.fetchedAt && <span className="llm-summary-time">{fmtTime(list.fetchedAt)} 拉取</span>}
+            {list.fetchedAt && <span className="llm-summary-time">{fmtClock(list.fetchedAt)} 拉取</span>}
           </div>
         </div>
       )}

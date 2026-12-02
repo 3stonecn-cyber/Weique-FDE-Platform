@@ -9,7 +9,6 @@ import { requestWithAuth } from './auth';
 import { getSettings, createPwCollect, updatePwCollect, upsertPwWorkflow, upsertPwVersion, replacePwPrompts, listPwVersionIds, deletePwData, listPwWorkflows, listPwVersions, listPwPrompts, listPwPromptsByWorkflow, getPwWorkflow, setPwCollectOperator, updatePwVersionAuthor } from './db';
 import { bus } from './pipeline/events';
 
-export const PW_MODE_LABEL: Record<string, string> = { workflow: 'WorkFlow', chatbot: 'ChatBot' };
 const MODE_CATEGORY: Record<string, number> = { workflow: 1, chatbot: 2 };
 
 export interface CollectStats {
@@ -476,7 +475,7 @@ export interface NodeDiff {
 }
 
 /** 两版本间按「节点+角色」粒度对比提示词 */
-export function buildVersionDiff(workflowId: string, fromVersionId: string, toVersionId: string): NodeDiff[] {
+export function buildVersionDiff(_workflowId: string, fromVersionId: string, toVersionId: string): NodeDiff[] {
   const from = listPwPrompts(fromVersionId);
   const to = listPwPrompts(toVersionId);
   const fromMap = new Map(from.map(p => [`${p.nodeId}/${p.role}`, p]));

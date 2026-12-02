@@ -1,5 +1,5 @@
 // 对比测试页：测试用例、新旧双系统运行、结构化 diff、人工判定、历史、批量
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   api, CompareRecord, CompareRunResult, DiffItem, downloadUrl, FlowRow, PreviewPayload,
   RunResultShape, TestCase,
@@ -7,7 +7,7 @@ import {
 import { EmptyState, InfoTip, JsonView, Modal, PageHeader, Spinner, useAsync, useToast, fmtMs, fmtTime } from '../components/ui';
 
 export function ComparePage() {
-  const { data: flows, reload: reloadFlows } = useAsync<FlowRow[]>(() => api('/api/flows'), []);
+  const { data: flows } = useAsync<FlowRow[]>(() => api('/api/flows'), []);
   const { data: testCases, reload: reloadCases } = useAsync<TestCase[]>(() => api('/api/testcases'), []);
   const { data: records, reload: reloadRecords } = useAsync<CompareRecord[]>(() => api('/api/compare/records'), []);
   const [flowId, setFlowId] = useState<number | null>(null);

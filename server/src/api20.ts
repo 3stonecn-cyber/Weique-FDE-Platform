@@ -1,15 +1,12 @@
 // 2.0 系统客户端（写入侧）
 import { CONTRACTS } from './constants';
-import { requestWithAuth, extractPath } from './auth';
-import { redact, truncate } from './httpClient';
+import { requestWithAuth } from './auth';
 import type { Dsl, HttpResult } from './types';
 
 export interface Workflow20 { id: string; name?: string; workflowCode?: string; code?: string; [k: string]: unknown }
 export interface ApiConfig20 { id: string; name?: string; method?: string; path?: string; url?: string; apiCode?: string; [k: string]: unknown }
 export interface LlmConfig20 { id: string; name?: string; modelName?: string; modelParams?: string; [k: string]: unknown }
 export interface ServiceAddress20 { id: string; name?: string; url?: string; baseUrl?: string; host?: string; [k: string]: unknown }
-export interface Folder20 { id: string; name?: string; [k: string]: unknown }
-export interface Category20 { id: string; name?: string; [k: string]: unknown }
 /** 2.0 标签（真实 bundle 实测 GET /api/tags：{id,name,color}，color 为 8 色枚举码） */
 export interface Tag20 { id: string; name?: string; color?: string; [k: string]: unknown }
 
@@ -234,15 +231,6 @@ export async function deleteLlmConfig20(id: string): Promise<HttpResult> {
   return res;
 }
 
-/** 连通测试 2.0 LLM 配置（2026-11-21 bundle 逆向实测：POST /api/llm-configs/{id}/test-connection，无请求体） */
-export async function testLlmConfig20(id: string, _message?: string): Promise<{ body: any; raw: HttpResult }> {
-  const res = await requestWithAuth('v20', CONTRACTS.v20.llmConfigs.test.path.replace('{id}', id), {
-    method: CONTRACTS.v20.llmConfigs.test.method,
-  });
-  if (!res.ok) throw new Error(`调用模型失败: ${res.error}`);
-  return { body: res.body?.result ?? res.body?.data ?? res.body, raw: res };
-}
-
 function parseModelDefaults(modelParams: unknown): Record<string, unknown> {
   try {
     const raw = typeof modelParams === 'string' ? JSON.parse(modelParams) : modelParams;
@@ -332,18 +320,6 @@ export async function listServiceAddresses(): Promise<ServiceAddress20[]> {
   return pickList(res).map(a => ({ ...a, id: String(a.id ?? a.serviceAddressId), name: a.name, url: a.url ?? a.baseUrl ?? a.address ?? a.host, baseUrl: a.baseUrl, host: a.host }));
 }
 
-export async function listFolders(): Promise<Folder20[]> {
-  // 实测真实接口为 GET /api/folders/tree（无参返回全部）；旧 /api/folders 已废弃（现场返回 999）
-  const tree = await listFolderTree20();
-  if (tree.length === 0) return [];
-  // 迁移模块的文件夹仅关心工作流类（category=1）；扁平化 + 递归子级，全部可选
-  const out: Folder20[] = [];
-  const walk = (nodes: FolderTreeNode20[]) => {
-    for (const n of nodes) { out.push({ id: n.id, name: n.name }); if (n.children?.length) walk(n.children); }
-  };
-  walk(tree.filter(n => n.category === 1));
-  return out;
-}
 
 /** 文件夹树节点（真实 2.0 /api/folders/tree 返回结构，实测 2026-11-21） */
 export interface FolderTreeNode20 {
@@ -387,12 +363,4 @@ export async function setWorkflowFolder(workflowId: string, folderId: string): P
   if (!res.ok) throw new Error(`工作流归入文件夹失败: ${res.error}`);
 }
 
-export async function listApiCategories(): Promise<Category20[]> {
-  const res = await requestWithAuth('v20', CONTRACTS.v20.apiCategories.list.path, { method: CONTRACTS.v20.apiCategories.list.method });
-  if (!res.ok) throw new Error(`查询 API 分类失败: ${res.error}`);
-  return pickList(res).map(c => ({ id: String(c.id ?? c.categoryId), name: c.name }));
-}
 
-export function resultSummary(res: HttpResult): string {
-  return redact(truncate(`${res.method} ${res.url} → HTTP ${res.httpStatus}${res.bizCode !== null ? ` code=${res.bizCode}` : ''} ${res.ok ? '' : `错误:${res.error}`}`));
-}

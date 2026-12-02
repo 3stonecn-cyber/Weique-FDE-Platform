@@ -1,3 +1,6 @@
+// 应用版本（与 package.json version 保持一致）
+export const APP_VERSION = '1.1.0';
+
 // ============ 接口契约集中定义（现场可替换） ============
 // 依据《智能体1.0→2.0工作流迁移·可复用提示词》附件，标注【待确认】的接口请现场核对后修改本文件。
 
@@ -171,21 +174,10 @@ export const CONTRACTS = {
   } as Record<string, string[]>,
 };
 
-// 1.0 类型前缀（用于 id 生成时去前缀）
-export const NODE_TYPE_PREFIX = /^[A-Za-z]+_?/;
 
 // 运行接口占位变量
 export const RUN_PLACEHOLDERS = ['${workflowId}', '${workflowCode}', '${inputs}', '${versionId}'];
 
-// 运行接口候选示例（README 说明，不硬编码）
-export const RUN_TEMPLATE_CANDIDATES = {
-  v20: [
-    { label: '示例：工作流运行接口（待确认）', method: 'POST', path: '/api/workflows/${workflowId}/run', body: '{"inputs": ${inputs}}', responsePath: 'data' },
-  ],
-  v10: [
-    { label: '示例：1.0 流程运行接口（待确认）', method: 'POST', path: '/bpm/aiBpmModel/run', body: '{"flowId": "${workflowId}", "params": ${inputs}}', responsePath: 'result.data' },
-  ],
-};
 
 // 默认配置（来自人工操作文档「输入参数 A」）
 export const DEFAULT_SETTINGS = {

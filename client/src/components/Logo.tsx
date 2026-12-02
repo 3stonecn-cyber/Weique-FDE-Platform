@@ -1,6 +1,6 @@
 // 系统 LOGO：由 1.0 起点节点 → 流动曲线 → AI 星芒 构成「迁移」意象
 // 纯内联 SVG，无外部资源；渐变 id 使用 useId 避免同页多实例冲突
-import React, { useId } from 'react';
+import { useId } from 'react';
 
 export function LogoMark({ size = 38, className = '' }: { size?: number; className?: string }) {
   const raw = useId().replace(/[^a-zA-Z0-9_-]/g, '');
@@ -74,14 +74,3 @@ export function LogoMark({ size = 38, className = '' }: { size?: number; classNa
   );
 }
 
-export function BrandLockup({ compact = false }: { compact?: boolean }) {
-  return (
-    <span className={`brand-lockup ${compact ? 'brand-lockup-compact' : ''}`.trim()}>
-      <LogoMark size={compact ? 24 : 38} />
-      <span className="brand-lockup-text">
-        <span className="brand-lockup-title">工作流迁移控制台</span>
-        {!compact && <span className="brand-lockup-sub">AI MIGRATION OS</span>}
-      </span>
-    </span>
-  );
-}

@@ -3,15 +3,16 @@ import { Router, Request, Response } from 'express';
 import { getSettings, saveSettings, listFlows, getFlow, insertFlow, updateFlow, deleteFlow, setFlowSourceMode, setFlowSourceJson, clearFlowSourceJson, getLatestMigration, getMigration, listMigrations, listMigrationsAll, softDeleteMigration, listLogs, listNodeMappings, updateNodeMapping, listDeps, listTestCases, createTestCase, deleteTestCase, getCompareRecord, listCompareRecords, updateCompareVerdict, getImportSession, saveImportSession, resetConsoleData, setMigrationsTest, passwordStorageStatus, listBuildTasks, getBuildTask, createBuildTask, updateBuildTask, deleteBuildTask, listBuildChatMessages, appendBuildChatMessage, clearBuildChatMessages, listDocTemplates, upsertDocTemplate, deleteDocTemplate, listSnippetRows, upsertSnippetRow, listAibuildTasks, getAibuildTask, createAibuildTask, updateAibuildTask, findAibuildByWorkflow, deleteAibuildTask as dbDeleteAibuildTask,
   listUserPerms, getUserPerm, upsertUserPerm, deleteUserPerm, deleteSessionsOfUser,
   listRoles, getRole, upsertRole, deleteRole,
-  listAuditLogs, distinctAuditActions, purgeAuditLogs, insertAudit, setPwCollectOperator,
+  listAuditLogs, distinctAuditActions, insertAudit,
 } from './db';
 import { encrypt, maskPassword, isMasked, getKeyInfo } from './crypto';
 import { PASSWORD_MASK, RUN_PLACEHOLDERS, isMockMode } from './constants';
 import { connectivityTest, getCaptcha10, hasToken, login, resetSessions, getSessionInfo } from './auth';
 import { buildTemplate, parseUpload, commitImport, exportImportErrors } from './excel';
 import { readFlowById, listModels10, listFlows10, readFlowDiagnostics } from './api10';
-import { listLlmConfigs20, createLlmConfig20, updateLlmConfig20, deleteLlmConfig20, testLlmConfig20, invokeLlmConfig20, deleteWorkflow, listWorkflows, getWorkflow, listWorkflowVersions, getWorkflowVersionDetail, listFolderTree20, listTags20, createTag20 } from './api20';
+import { listLlmConfigs20, createLlmConfig20, updateLlmConfig20, deleteLlmConfig20, invokeLlmConfig20, deleteWorkflow, listWorkflows, getWorkflow, listWorkflowVersions, getWorkflowVersionDetail, listFolderTree20, listTags20, createTag20 } from './api20';
 import { redact, truncate } from './httpClient';
+import { safeJson } from './json';
 import { probeLatency } from './probe';
 import { runSingleFlow, runBatch, resumeMigration } from './pipeline/runner';
 import { bus } from './pipeline/events';
@@ -19,7 +20,7 @@ import { buildPreflight } from './pipeline/preflight';
 import { buildEdgeAudit } from './pipeline/edgeAudit';
 import { buildMigrationAudit } from './pipeline/migrationAudit';
 import { executeCompare, executeCompareBatch, isRunConfigured } from './compare/adapter';
-import { exportTables, flowsReportSpecs, migrationResultsSpecs, placeholderReportSpecs, toFillReportSpecs, residualReportSpecs, compareReportSpecs, importErrorsSpecs } from './export';
+import { exportTables, flowsReportSpecs, migrationResultsSpecs, placeholderReportSpecs, toFillReportSpecs, residualReportSpecs, compareReportSpecs } from './export';
 import { SAMPLE_FLOW_ID, sampleFlow } from './mock/sampleFlow';
 import { resetMock, mockState } from './mock/mockSystem';
 import { REQUIREMENT_TEMPLATES, STEP_KINDS, emptyRequirement, parseRequirementLocal, generateIr, buildDsl, validateBuild, buildReport, exportDslPayload, exportDslFileName, importDslPayload, emitBuildEvent, derivePlan, normalizeChatbotStartInputs, checkDocTemplateFields } from './build';
@@ -32,10 +33,10 @@ import { buildGraphPrompt, applyPlannerText, parseGraphFromTask, describePatch, 
 import type { GraphPatch } from './buildGraph/types';
 import { extractFragmentSequence } from './buildGraph/extract';
 import {
-  PERMS, seedRoles, permsOfRole, loginAgainstPlatform, setSessionCookie, clearSessionCookie,
+  PERMS, loginAgainstPlatform, setSessionCookie, clearSessionCookie,
   resolveUser, requirePerm, authEnabled,
 } from './authz';
-import { audit, actionLabel, redactDetail } from './audit';
+import { audit, actionLabel } from './audit';
 import { runBackup, listBackups, backupRootOf } from './backup';
 import { buildByFragments } from './buildGraph/applier';
 import { pickFallback } from './buildGraph/fallbacks';
@@ -307,20 +308,6 @@ function stripMaskedSecrets(body: Record<string, unknown>): Record<string, unkno
     if (out[k] === undefined || out[k] === null || out[k] === '' || isMasked(String(out[k]))) delete out[k];
   }
   return out;
-}
-
-/** 归一化测试调用的模型回复文本（真实响应形状待现场确认，兼容常见字段） */
-function extractLlmReply(body: any): string {
-  if (typeof body?.reply === 'string') return body.reply;
-  if (typeof body?.content === 'string') return body.content;
-  if (typeof body?.text === 'string') return body.text;
-  const choice = Array.isArray(body?.choices) ? body.choices[0] : null;
-  const msg = choice?.message ?? choice?.delta ?? null;
-  if (typeof msg?.content === 'string') return msg.content;
-  if (typeof choice?.text === 'string') return choice.text;
-  if (typeof body?.data === 'string') return body.data;
-  if (typeof body?.result === 'string') return body.result;
-  return JSON.stringify(body ?? null).slice(0, 2000);
 }
 
 // 列表：返回掩码后的配置 + 默认模型 id（不回传任何密钥明文）
@@ -908,7 +895,7 @@ router.get('/compare/records/:id', (req, res) => {
 });
 
 router.post('/compare/verdict', (req, res) => {
-  const { recordId, verdict, note, operator } = req.body ?? {};
+  const { recordId, verdict, note } = req.body ?? {};
   updateCompareVerdict(Number(recordId), String(verdict ?? ''), String(note ?? ''));
   ok(res, { saved: true });
 });
@@ -2137,9 +2124,6 @@ router.post('/prompts/reset', (req, res) => {
 
 router.get('/prompts/stats', (_req, res) => ok(res, pwStats()));
 
-function safeJson(s: string, fallback: unknown): unknown {
-  try { return JSON.parse(s); } catch { return fallback; }
-}
 
 // ============ SSE ============
 export function sseHandler(req: Request, res: Response) {
@@ -2819,12 +2803,6 @@ router.get('/audit', requirePerm('audit.view'), (req, res) => {
     rows: r.rows.map(x => ({ ...x, actionLabel: actionLabel(x.action) })),
     actions: distinctAuditActions().map(a => ({ key: a, label: actionLabel(a) })),
   });
-});
-
-router.post('/audit/purge', requirePerm('audit.view'), (req, res) => {
-  const days = Number(req.body?.keepDays ?? 90);
-  const n = purgeAuditLogs(days);
-  ok(res, { purged: n, keepDays: days });
 });
 
 // ============================================================

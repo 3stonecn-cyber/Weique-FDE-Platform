@@ -1,8 +1,8 @@
 // 结果与报表页：结果总表 / 占位汇总 / 待回填 / 残留问题 + 多格式导出
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { api, DepRecord, downloadUrl, FlowRow, MigrationRecord, STATUS_LABEL } from '../api';
 import { EmptyState, InfoTip, PageHeader, StatusTag, useAsync, fmtTime } from '../components/ui';
-import { API_STATUS_LABEL, GLOSSARY_MAP } from '../help';
+import { GLOSSARY_MAP } from '../help';
 
 type Tab = 'results' | 'placeholders' | 'tofill' | 'residual';
 

@@ -141,7 +141,7 @@ function httpErr(status: number, message: string): HttpResult {
 const delay = async (ms = 0) => { await new Promise(r => setTimeout(r, ms)); };
 
 export const MockSystem = {
-  async handle(kind: 'v10' | 'v20', method: string, fullUrl: string, body: unknown, headers: Record<string, string>, timeoutMs: number): Promise<HttpResult> {
+  async handle(kind: 'v10' | 'v20', method: string, fullUrl: string, body: unknown, headers: Record<string, string>, _timeoutMs: number): Promise<HttpResult> {
     await delay(Math.floor(Math.random() * 40) + 10); // 模拟网络延迟，便于观察耗时
     let path: string;
     try {

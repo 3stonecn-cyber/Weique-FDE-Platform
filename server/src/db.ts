@@ -3,6 +3,7 @@ import { DatabaseSync } from 'node:sqlite';
 import * as path from 'node:path';
 import { DEFAULT_SETTINGS } from './constants';
 import { encrypt, decrypt } from './crypto';
+import { safeJson } from './json';
 import type { AppSettings, FlowRow, MigrationRecord, MigrationLog, DepRecord, NodeMapping, TestCase, CompareRecord, ImportSession, BuildTask, BuildChatMessage, DocTemplate } from './types';
 
 let db: DatabaseSync;
@@ -455,11 +456,6 @@ export function updateFlow(id: number, f: FlowRowInput) {
 export function deleteFlow(id: number) {
   db.prepare('DELETE FROM flows WHERE id=?').run(id);
 }
-export function findFlowByTargetCode(code: string, excludeId?: number): FlowRow | undefined {
-  const rows = listFlows().filter(f => f.targetCode === code && f.id !== excludeId);
-  return rows[0];
-}
-
 // ---------- migrations ----------
 export function getLatestMigration(flowId: number): MigrationRecord | undefined {
   const r = db.prepare('SELECT * FROM migrations WHERE flow_id=? AND deleted_at IS NULL ORDER BY id DESC LIMIT 1').get(flowId) as any;
@@ -683,7 +679,6 @@ const buildTaskFromRow = (r: any): BuildTask => ({
   createdAt: r.created_at, updatedAt: r.updated_at,
 });
 
-function safeJson(s: string): any { try { return JSON.parse(s); } catch { return null; } }
 
 export function listBuildTasks(): BuildTask[] {
   return (db.prepare('SELECT * FROM build_tasks ORDER BY updated_at DESC, id DESC').all() as any[]).map(buildTaskFromRow);
@@ -804,21 +799,8 @@ export function updatePwCollect(id: number, fields: { status?: string; error?: s
   vals.push(id);
   db.prepare(`UPDATE pw_collects SET ${sets.join(',')} WHERE id=?`).run(...vals);
 }
-export function getPwCollect(id: number) {
-  const r = db.prepare('SELECT * FROM pw_collects WHERE id=?').get(id) as any;
-  if (!r) return null;
-  return { id: r.id, mode: r.mode, status: r.status, incremental: r.incremental, error: r.error, statsJson: r.stats_json, sourceUrl: r.source_url, startedAt: r.started_at, finishedAt: r.finished_at } as PwCollect;
-}
 export function listPwCollects(limit = 20): PwCollect[] {
   return (db.prepare('SELECT * FROM pw_collects ORDER BY id DESC LIMIT ?').all(limit) as any[]).map(r => ({
-    id: r.id, mode: r.mode, status: r.status, incremental: r.incremental, error: r.error,
-    statsJson: r.stats_json, sourceUrl: r.source_url, startedAt: r.started_at, finishedAt: r.finished_at,
-    operatorName: r.operator_name ?? '',
-  }));
-}
-/** 运行中/未完成的采集批次（用于重启恢复与互斥） */
-export function listPwCollectsActive(): PwCollect[] {
-  return (db.prepare(`SELECT * FROM pw_collects WHERE status='running' ORDER BY id`).all() as any[]).map(r => ({
     id: r.id, mode: r.mode, status: r.status, incremental: r.incremental, error: r.error,
     statsJson: r.stats_json, sourceUrl: r.source_url, startedAt: r.started_at, finishedAt: r.finished_at,
     operatorName: r.operator_name ?? '',
@@ -841,9 +823,6 @@ export function listPwWorkflows(mode: string): PwWorkflow[] {
   return (db.prepare('SELECT * FROM pw_workflows WHERE mode=? ORDER BY name').all(mode) as any[]).map(r => ({
     id: r.id, mode: r.mode, category: r.category, folderId: r.folder_id, folderPath: r.folder_path, name: r.name, code: r.code, description: r.description, publishedVersion: r.published_version, lastCollectId: r.last_collect_id, updatedAt: r.updated_at,
   }));
-}
-export function listPwWorkflowIds(mode: string): string[] {
-  return (db.prepare('SELECT id FROM pw_workflows WHERE mode=?').all(mode) as any[]).map(r => r.id);
 }
 
 export function upsertPwVersion(v: PwVersion) {
@@ -896,8 +875,6 @@ export function listPwPromptsByWorkflow(workflowId: string): Array<PwPrompt & { 
 }
 
 export function deletePwData(mode?: string) {
-  const filter = mode ? ' WHERE mode=?' : '';
-  const args = mode ? [mode] : [];
   const wfIds = mode
     ? (db.prepare('SELECT id FROM pw_workflows WHERE mode=?').all(mode) as any[]).map(r => r.id)
     : (db.prepare('SELECT id FROM pw_workflows').all() as any[]).map(r => r.id);
@@ -970,53 +947,6 @@ export function upsertSnippetRow(input: {
 
 // ============ AI 构建（Agent 协作）============
 
-export interface AibuildJob {
-  id: number;
-  task_id: number | null;
-  name: string;
-  code: string;
-  app_type: string;
-  agent: string;
-  status: string;
-  job_json: string | null;
-  result_json: string | null;
-  dsl: string | null;
-  checks: string;
-  workflow_id: string | null;
-  note: string;
-  created_at: string;
-  updated_at: string;
-}
-
-export function listAibuildJobs(): AibuildJob[] {
-  return db.prepare('SELECT * FROM aibuild_jobs ORDER BY id DESC').all() as unknown as AibuildJob[];
-}
-
-export function getAibuildJob(id: number): AibuildJob | undefined {
-  return db.prepare('SELECT * FROM aibuild_jobs WHERE id = ?').get(id) as unknown as AibuildJob | undefined;
-}
-
-export function createAibuildJob(input: {
-  taskId?: number | null; name: string; code?: string; appType?: string;
-  agent?: string; jobJson: unknown;
-}): number {
-  const r = db.prepare(`
-    INSERT INTO aibuild_jobs (task_id, name, code, app_type, agent, status, job_json)
-    VALUES (?, ?, ?, ?, ?, 'draft', ?)
-  `).run(
-    input.taskId ?? null, input.name, input.code ?? '', input.appType ?? 'chatbot',
-    input.agent ?? 'dsh', JSON.stringify(input.jobJson ?? {}),
-  );
-  return Number(r.lastInsertRowid);
-}
-
-export function updateAibuildJob(id: number, fields: Partial<Omit<AibuildJob, 'id' | 'created_at' | 'updated_at'>>) {
-  const keys = Object.keys(fields);
-  if (!keys.length) return;
-  const sets = keys.map(k => `${k} = ?`).join(', ');
-  const vals = keys.map(k => (fields as any)[k]);
-  db.prepare(`UPDATE aibuild_jobs SET ${sets}, updated_at = datetime('now','localtime') WHERE id = ?`).run(...vals, id);
-}
 
 
 // ============ AI 构建（提示词生成 + 结果登记）============
@@ -1205,22 +1135,9 @@ export function distinctAuditActions(): string[] {
   return (db.prepare('SELECT DISTINCT action FROM audit_logs ORDER BY action').all() as any[]).map(r => String(r.action));
 }
 
-/** 清理超期审计（默认保留 90 天） */
-export function purgeAuditLogs(keepDays = 90): number {
-  const r = db.prepare(`DELETE FROM audit_logs WHERE at < datetime('now','localtime','-${Number(keepDays)} days')`).run();
-  return Number(r.changes ?? 0);
-}
-
 
 export function setPwCollectOperator(id: number, name: string): void {
   db.prepare('UPDATE pw_collects SET operator_name = ? WHERE id = ?').run(name, id);
-}
-export function listPwCollectsWithOperator(limit = 50): Array<{ id: number; mode: string; status: string; incremental: number; error: string | null; statsJson: string; sourceUrl: string | null; startedAt: string; finishedAt: string | null; operatorName: string }> {
-  return (db.prepare('SELECT * FROM pw_collects ORDER BY id DESC LIMIT ?').all(limit) as any[]).map(r => ({
-    id: r.id, mode: r.mode, status: r.status, incremental: r.incremental, error: r.error,
-    statsJson: r.stats_json, sourceUrl: r.source_url, startedAt: r.started_at,
-    finishedAt: r.finished_at, operatorName: r.operator_name ?? '',
-  }));
 }
 
 

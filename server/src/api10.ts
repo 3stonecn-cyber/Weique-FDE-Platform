@@ -211,6 +211,3 @@ function parseModelProps(modelProps: unknown): unknown {
   try { return JSON.parse(modelProps); } catch { return undefined; }
 }
 
-export function apiConfigSummary(res: HttpResult): string {
-  return redact(truncate(`${res.method} ${res.url} → HTTP ${res.httpStatus}${res.bizCode !== null ? ` code=${res.bizCode}` : ''} ${res.ok ? '' : `错误:${res.error}`}`));
-}

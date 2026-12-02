@@ -6,8 +6,6 @@ import type { HttpResult } from './types';
 import { MockSystem } from './mock/mockSystem';
 import { signV10, signTimestamp } from './sign';
 
-const REDACT_KEYS = /authorization|x-access-token|token|password|api-?key/i;
-
 export function redact(text: string): string {
   return text
     .replace(/(["']?(?:Authorization|X-Access-Token|token|password|apiKey)["']?\s*[:=]\s*["']?)[^"',\s}]+/gi, '$1***')
@@ -106,7 +104,6 @@ export class HttpClient {
         signal: controller.signal,
       });
       const text = await res.text();
-      const durationMs = Date.now() - start;
       let body: any = null;
       try { body = text ? JSON.parse(text) : null; } catch { body = null; }
 
@@ -122,6 +119,7 @@ export class HttpClient {
           bizOk = bizCode === null || bizCode === CONTRACTS.bizCodes.ok;
         }
       }
+      const durationMs = Date.now() - start;
       const ok = res.ok && bizOk;
       const err = !ok ? (bizCode !== null ? `业务错误 code=${bizCode} ${JSON.stringify(body?.message ?? body?.msg ?? '')}` : `HTTP ${res.status}`) : null;
       const r: HttpResult = { requestId, method, url, httpStatus: res.status, bizCode, body, text, durationMs, ok, error: err };
@@ -134,7 +132,6 @@ export class HttpClient {
       }
       return r;
     } catch (e: any) {
-      const durationMs = Date.now() - start;
       if (e?.name === 'AbortError') {
         const err: any = new Error(`请求超时(${timeoutMs}ms)`);
         err.retriable = true;

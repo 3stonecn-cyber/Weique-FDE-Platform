@@ -70,14 +70,6 @@ export function hasResidual(text: string): boolean {
   return /\$\{(?:bizVars|svcVars|systemVars)\./.test(text ?? '');
 }
 
-/** 收集文本中引用的 1.0 节点 code（供脚本数据依赖接线） */
-export function findNodeRefs(text: string): string[] {
-  const out = new Set<string>();
-  const re = /\$\{svcVars\.([^.}]+)/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(text ?? ''))) out.add(m[1]);
-  return [...out];
-}
 
 export function findBizVars(text: string): string[] {
   const out = new Set<string>();

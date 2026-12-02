@@ -1,6 +1,6 @@
 {
   "name": "workflow-migration-console",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "智能体 1.0 → 2.0 工作流迁移控制台",
   "engines": {
@@ -11,7 +11,7 @@
     "build": "tsc -p tsconfig.server.json && vite build && node scripts/copy-skills.mjs",
     "start": "node --disable-warning=ExperimentalWarning dist/server/src/index.js",
     "test": "vitest run",
-    "demo:reset": "node --disable-warning=ExperimentalWarning -e \"const{DatabaseSync}=require('node:sqlite');const fs=require('node:fs');fs.rmSync('data/wmc.db',{force:true});console.log('data reset')\""
+    "demo:reset": "node scripts/reset-demo.mjs"
   },
   "dependencies": {
     "exceljs": "^4.4.0",

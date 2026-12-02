@@ -1,5 +1,5 @@
 // 对比测试适配器：可配置运行接口模板 + 新旧双系统调用 + diff + 记录留存
-import type { RunTemplate, RunResult, CompareRecord, FlowRow, MigrationRecord } from '../types';
+import type { RunTemplate, RunResult, FlowRow, MigrationRecord } from '../types';
 import { getSettings, getFlow, getLatestMigration, addCompareRecord, listCompareRecords } from '../db';
 import { getSession } from '../auth';
 import { extractPath } from '../auth';

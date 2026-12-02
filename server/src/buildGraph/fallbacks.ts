@@ -2,8 +2,6 @@
 // 确定性回退：当 LLM 图补丁校验不通过时，回退到「已验证片段序列」
 // 原则：LLM 只提案，校验裁决；不通过就用固化骨架，保证"总能出可发布的图"
 // ============================================================
-import type { SnippetParam } from './types';
-
 export interface FragmentStep {
   fragmentId: string;
   params?: Record<string, any>;

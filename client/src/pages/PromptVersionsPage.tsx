@@ -2,8 +2,8 @@
 // 台账 + 版本时间线 + 提示词查看 + 版本对比 diff + 节点变更跟踪。
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type FolderNode } from '../api';
-import { fmtTime, Spinner, useToast, useMigrationEvents, copyText } from '../components/ui';
-import { useFolderSource, type FolderSourceMeta } from './BuildPage';
+import { fmtTime, Spinner, useToast, useMigrationEvents } from '../components/ui';
+import { useFolderSource } from './BuildPage';
 
 // ============ 类型 ============
 interface CollectStats { folders: number; workflows: number; versions: number; llmNodes: number; prompts: number; skippedVersions: number; errors: Array<{ id: string; name: string; message: string }> }
@@ -54,10 +54,6 @@ function renderPromptText(text: string): React.ReactNode {
     }
     return <React.Fragment key={i}>{seg}</React.Fragment>;
   });
-}
-
-function countPromptVars(text: string): number {
-  return (text.match(/\$\{[^}]+\}/g) ?? []).length;
 }
 
 function FolderIcon() {
@@ -595,7 +591,6 @@ function WorkflowDetail(props: { wf: PwWfRow; onDeleted: () => void; onChanged?:
   const tabBodyRef = useRef<HTMLDivElement | null>(null);
   const stickyHeadRef = useRef<HTMLDivElement | null>(null);
   const [verData, setVerData] = useState<{ version: PwVerRow; prompts: PwPromptRow[]; changeStatus: string | null } | null>(null);
-  const [verLoading, setVerLoading] = useState(false);
   const [prevPrompts, setPrevPrompts] = useState<PwPromptRow[] | null>(null);
   const [diff, setDiff] = useState<DiffResp | null>(null);
   const [diffFrom, setDiffFrom] = useState<string>('');
@@ -671,7 +666,6 @@ function WorkflowDetail(props: { wf: PwWfRow; onDeleted: () => void; onChanged?:
   // 版本提示词 + 前一版本提示词（用于逐项变更标记）
   useEffect(() => {
     if (!selVerId) return;
-    setVerLoading(true);
     api<{ version: PwVerRow; prompts: PwPromptRow[]; changeStatus: string | null }>(`/api/prompts/workflows/${wf.id}/versions/${selVerId}`)
       .then(d => {
         setVerData(d);
@@ -689,7 +683,6 @@ function WorkflowDetail(props: { wf: PwWfRow; onDeleted: () => void; onChanged?:
         setDiffFrom(prev ? prev.id : selVerId);
       })
       .catch(() => setVerData(null))
-      .finally(() => setVerLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selVerId, wf.id]);
 
@@ -738,11 +731,6 @@ function WorkflowDetail(props: { wf: PwWfRow; onDeleted: () => void; onChanged?:
     if (!prev) return 'new';
     return prev.contentHash === p.contentHash ? 'unchanged' : 'modified';
   };
-  const removedKeys = useMemo(() => {
-    if (!prevPrompts || !verData) return new Set<string>();
-    const cur = new Set(verData.prompts.map(p => `${p.nodeId}/${p.role}`));
-    return new Set(prevPrompts.filter(p => !cur.has(`${p.nodeId}/${p.role}`)).map(p => `${p.nodeId}/${p.role}`));
-  }, [prevPrompts, verData]);
 
   // 按节点聚合提示词卡片
   const nodeCards = useMemo<NodeCard[]>(() => {
@@ -926,30 +914,6 @@ function WorkflowDetail(props: { wf: PwWfRow; onDeleted: () => void; onChanged?:
     const prev = versions[i + 1];
     const lines = ch.items.map(it => `${it.nodeName} · ${it.role === 'system' ? 'System' : 'User'} ${it.status === 'new' ? '新增' : it.status === 'modified' ? '修改' : '移除'}`);
     return `${base}\n相对 ${prev ? verLabel(prev) : '上一版本'} 变更 ${ch.changed} 项：\n${lines.join('\n')}`;
-  };
-
-  // 卡片逐行展示 System / User 的变更状态（tone 决定颜色）
-  const roleState = (ch: VerChange | undefined, role: 'system' | 'user'): { tone: 'none' | 'first' | 'same' | 'new' | 'mod' | 'del'; text: string } => {
-    if (!ch) return { tone: 'none', text: '—' };
-    const total = role === 'system' ? ch.systemTotal : ch.userTotal;
-    if (!total) return { tone: 'none', text: '无此项' };
-    if (ch.status === 'first') return { tone: 'first', text: '初始' };
-    const its = ch.items.filter(i => i.role === role);
-    if (!its.length) return { tone: 'same', text: '' };
-    const n = (s: string) => its.filter(i => i.status === s).length;
-    const parts: string[] = [];
-    if (n('removed')) parts.push(`移除 ${n('removed')}`);
-    if (n('modified')) parts.push(`修改 ${n('modified')}`);
-    if (n('new')) parts.push(`新增 ${n('new')}`);
-    const tone = n('removed') ? 'del' : n('modified') ? 'mod' : 'new';
-    return { tone, text: parts.join(' · ') };
-  };
-
-  const jumpDiff = () => {
-    const idx = versions.findIndex(v => v.id === selVerId);
-    const prev = idx >= 0 ? versions[idx + 1] : null;
-    if (prev && selVerId) { setDiffFrom(prev.id); setDiffTo(selVerId); }
-    setDiffMode('diff');
   };
 
   // 重新采集本工作流：忽略增量标记，刷新全部已发布版本（发布新提示词后使用）
@@ -1451,105 +1415,6 @@ function WorkflowDetail(props: { wf: PwWfRow; onDeleted: () => void; onChanged?:
 }
 
 // ============ 子组件 ============
-/** 节点提示词阅读器：System / User 页签切换（长文本一次只占一块区域），带逐项变更标记 */
-function NodePrompts(props: {
-  system: PwPromptRow | null;
-  user: PwPromptRow | null;
-  statusOf: (p: PwPromptRow) => 'new' | 'unchanged' | 'modified' | 'removed' | null;
-  onJumpDiff: () => void;
-}) {
-  const [role, setRole] = useState<'system' | 'user'>('system');
-  const [open, setOpen] = useState(false);
-  const roles = useMemo(() => {
-    const list: Array<{ role: 'system' | 'user'; label: string; prompt: PwPromptRow }> = [];
-    if (props.system) list.push({ role: 'system', label: 'System', prompt: props.system });
-    if (props.user) list.push({ role: 'user', label: 'User', prompt: props.user });
-    return list;
-  }, [props.system, props.user]);
-  if (roles.length === 0) {
-    return <div className="pv-pb pv-pb-none"><div className="pv-pb-head"><span className="pv-pb-label">该版本无提示词</span></div></div>;
-  }
-  const cur = roles.find(r => r.role === role) ?? roles[0];
-  const status = props.statusOf(cur.prompt);
-  const long = cur.prompt.contentLen > 480;
-  const varCount = countPromptVars(cur.prompt.content);
-  return (
-    <div className="pv-node-prompts">
-      {roles.length > 1 ? (
-        <div className="pv-roles" role="tablist" aria-label="提示词角色">
-          {roles.map(r => {
-            const st = props.statusOf(r.prompt);
-            return (
-              <button key={r.role} role="tab" aria-selected={cur.role === r.role}
-                className={cur.role === r.role ? 'active' : ''}
-                onClick={() => { setRole(r.role); setOpen(false); }}>
-                {r.label}
-                <span className="pv-role-len">{r.prompt.contentLen} 字</span>
-                {st && st !== 'unchanged' && (
-                  <span className={`pv-ver-badge ${STATUS_META[st].cls}`}>{STATUS_META[st].label}</span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="pv-pb-head pv-pb-head-plain">
-          <span className="pv-pb-label">{cur.label} 提示词</span>
-          {status && status !== 'unchanged' && (
-            <span className={`pv-ver-badge ${STATUS_META[status].cls}`}>{STATUS_META[status].label}</span>
-          )}
-        </div>
-      )}
-      <div className="pv-reader-head">
-        <span className="pv-pb-len">{cur.label} · {cur.prompt.contentLen} 字</span>
-        {varCount > 0 && <span className="pv-var-count"><span className="pv-var-ico">{'{}'}</span>{varCount} 个变量</span>}
-        <span className="pv-pb-spacer" />
-        {(status === 'modified' || status === 'new') && <button className="pv-link" onClick={props.onJumpDiff}>与上一版本对比</button>}
-        {long && <button className="pv-link" onClick={() => setOpen(o => !o)}>{open ? '收起' : '展开全部'}</button>}
-        <button className="pv-link" onClick={() => copyText(cur.prompt.content)}>复制</button>
-      </div>
-      <pre className={`pv-pre pv-reader ${open ? 'pv-reader-open' : ''}`}>{renderPromptText(cur.prompt.content)}</pre>
-    </div>
-  );
-}
-
-function NodeHistoryRow(props: { n: NodeHist; versions: PwVerRow[] }) {
-  const { n, versions } = props;
-  const [sel, setSel] = useState<string | null>(null);
-  const selEntry = n.versions.find(v => v.versionId === sel) ?? null;
-  return (
-    <div className="pv-hist">
-      <div className="pv-hist-head">
-        <span className="pv-node-name">{n.nodeName}</span>
-        <span className="pv-hist-role">{n.role === 'system' ? 'System' : 'User'}</span>
-      </div>
-      <div className="pv-hist-versions">
-        {versions.map(v => {
-          const entry = n.versions.find(x => x.versionNumber === v.versionNumber);
-          const st = entry ? entry.status : 'removed';
-          const cls = entry ? STATUS_META[entry.status]?.cls : STATUS_META.removed.cls;
-          const label = entry ? STATUS_META[entry.status]?.label : '未出现';
-          return (
-            <button key={v.id} className={`pv-hist-v ${sel === v.id ? 'active' : ''}`} onClick={() => setSel(sel === v.id ? null : v.id)} title={label}>
-              v{v.versionNumber}
-              <i className={`pv-hist-dot ${cls}`} />
-            </button>
-          );
-        })}
-      </div>
-      {selEntry && (
-        <div className="pv-hist-body">
-          {selEntry.status === 'removed' ? (
-            <div className="pv-pb-empty">该版本中此提示词已移除</div>
-          ) : (
-            <pre className="pv-pre">{renderPromptText(selEntry.content)}</pre>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
 export default PromptVersionsPage;
 
 

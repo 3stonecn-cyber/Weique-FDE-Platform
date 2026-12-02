@@ -2,7 +2,7 @@
 import ExcelJS from 'exceljs';
 import * as crypto from 'node:crypto';
 import type { ImportSession, ImportRow, RowStatus } from './types';
-import { findFlowByTargetCode, listFlows, insertFlow, saveImportSession } from './db';
+import { listFlows, insertFlow, saveImportSession } from './db';
 import { exportTables, importErrorsSpecs } from './export';
 
 export const LIST_HEADERS = ['源编码', '源名称', '源流程 id', '目标编码', '目标名称', '目标文件夹', '权限', '描述'];

@@ -1,6 +1,6 @@
 // 迁移结果对比：把「1.0 接口读取」与「DSL 上传」两种方式产出的结果做结构化核对
 // 展示：源 JSON 哈希 / DSL 结构 diff / 依赖 diff / 读回校验 diff
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { api, AuditCandidate, MigrationAudit } from '../api';
 import { copyText, EmptyState, fmtTime, InfoTip, PageHeader, Spinner, useToast } from '../components/ui';
 

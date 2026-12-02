@@ -63,22 +63,22 @@ function flowZyjdsc(): MockPromptFlow {
   const sysA3 = sysA2 + '\n\n输出前检查每种记录列数：I=3、A=4、F=5、C=5、T=4、R=5、E=12、Q=6、X=5。X 最后一列必须是已采用的真实 refs。';
   const userA1 = '${script-tj-zyjdsc-a.modelInputA}\n请按规则输出审查记录。';
   const userA2 = '${script-tj-zyjdsc-a.modelInputA}\n请按规则输出审查记录，未命中焦点时输出 EMPTY。';
-  const v1 = (n: number) => mkDsl([
+  const v1 = (_n: number) => mkDsl([
     mkLlm('llm-tj-zyjdsc-a', '审查焦点组A', MODEL_A, sysA1, userA1),
     mkLlm('llm-tj-zyjdsc-b', '审查焦点组B', MODEL_A, sysA1, userA1),
     mkLlm('llm-tj-zyjdsc-c', '审查焦点组C', MODEL_A, sysA1, userA1),
   ]);
-  const v2 = (n: number) => mkDsl([
+  const v2 = (_n: number) => mkDsl([
     mkLlm('llm-tj-zyjdsc-a', '审查焦点组A', MODEL_A, sysA2, userA1),
     mkLlm('llm-tj-zyjdsc-b', '审查焦点组B', MODEL_A, sysA2, userA1),
     mkLlm('llm-tj-zyjdsc-c', '审查焦点组C', MODEL_A, sysA2, userA1),
   ]);
-  const v3 = (n: number) => mkDsl([
+  const v3 = (_n: number) => mkDsl([
     mkLlm('llm-tj-zyjdsc-a', '审查焦点组A', MODEL_A, sysA3, userA2),
     mkLlm('llm-tj-zyjdsc-b', '审查焦点组B', MODEL_A, sysA3, userA2),
     mkLlm('llm-tj-zyjdsc-c', '审查焦点组C', MODEL_A, sysA3, userA2),
   ]);
-  const v4 = (n: number) => mkDsl([
+  const v4 = (_n: number) => mkDsl([
     mkLlm('llm-tj-zyjdsc-a', '审查焦点组A', MODEL_A, sysA3, userA2),
     mkLlm('llm-tj-zyjdsc-b', '审查焦点组B', MODEL_A, sysA3, userA2),
     mkLlm('llm-tj-zyjdsc-c', '审查焦点组C', MODEL_A, sysA3, userA2),

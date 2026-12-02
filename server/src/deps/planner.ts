@@ -181,7 +181,6 @@ export class DepPlanner {
   private plansByKey = new Map<string, DepPlan>();
   /** 节点级编辑（映射预览人工确认），key = 1.0 节点 id */
   edits: Map<string, Record<string, unknown>> = new Map();
-  private depth = 0;
   /** 2.0 工作流详情检查缓存（同一子流程被多个节点引用时只读一次） */
   private wfInspectCache = new Map<string, Promise<WorkflowInspection>>();
 
@@ -385,7 +384,6 @@ export class DepPlanner {
     if (!host) missing.push('host 未知（无法匹配服务地址）');
     if (src.authType === undefined || src.authType === null || src.authType === '') missing.push('authType 缺失，按 NONE 处理（待确认）');
 
-    const settings = getSettings();
     const addr = host ? await this.matchAddress(host) : null;
     if (host && !addr) missing.push(`服务地址未匹配（host=${host}），需新建或补全`);
 
@@ -700,7 +698,7 @@ export class DepPlanner {
   }
 }
 
-function emptySubflow(name: string): FlowJSON10 {
+function emptySubflow(_name: string): FlowJSON10 {
   return {
     nodes: [
       { id: 'es-1', code: 'StartNode_es', x: 80, y: 100, type: 'StartNode', properties: { nodeBase: { code: 'StartNode_es', title: '开始' }, option: { paramList: [{ name: 'input', key: 'input', type: 'string' }] } } },

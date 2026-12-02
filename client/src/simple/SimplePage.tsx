@@ -1,6 +1,7 @@
 // 普通模式：面向非 IT 人员的四步迁移向导 + 历史记录（浅色友好界面）
 // 术语一律用通俗语言，每个操作都有提醒与解释；删除默认只删本地，勾选后才删 2.0 工作流。
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ThemeToggle, useTheme } from '../components/ThemeToggle';
 import { api, downloadUrl, STAGE_LABEL } from '../api';
 import type { FlowRow, ImportPreview, ConnectionStatus, V10Captcha, V10FlowList, MigrationLog, NodeMapping } from '../api';
 import { Modal, Spinner, useToast, fmtTime, useMigrationEvents, EmptyState } from '../components/ui';
@@ -103,17 +104,7 @@ export function SimplePage(props: { view: 'wizard' | 'history'; onSwitchToPro: (
   const goHome = () => { location.hash = '#/home'; };
 
   // 主题切换（与专业模式共用 localStorage 'wmc-theme' / html[data-theme]）
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    try { return localStorage.getItem('wmc-theme') === 'dark' ? 'dark' : 'light'; } catch { return 'light'; }
-  });
-  const toggleTheme = () => {
-    setTheme(prev => {
-      const next = prev === 'dark' ? 'light' : 'dark';
-      try { localStorage.setItem('wmc-theme', next); } catch { /* 忽略 */ }
-      document.documentElement.setAttribute('data-theme', next);
-      return next;
-    });
-  };
+  const { theme, toggleTheme } = useTheme();
 
   const header = (
     <header className="s-topbar">
@@ -131,23 +122,7 @@ export function SimplePage(props: { view: 'wizard' | 'history'; onSwitchToPro: (
           : <button className="s-link-btn" onClick={goWizard}>返回向导</button>}
         <button className="s-link-btn" onClick={() => setHelpOpen(true)}>使用说明</button>
         <button className="s-link-btn" onClick={props.onOpenSettings}>系统配置</button>
-        <button
-          className="pf-theme-btn"
-          onClick={toggleTheme}
-          title={theme === 'dark' ? '切换为白色界面' : '切换为深色界面'}
-          aria-label={theme === 'dark' ? '切换到白色界面' : '切换到深色界面'}
-        >
-          {theme === 'dark' ? (
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="4.4" stroke="currentColor" strokeWidth="1.8" />
-              <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
-          ) : (
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-              <path d="M20.2 14.2A8.4 8.4 0 0 1 9.8 3.8a8.4 8.4 0 1 0 10.4 10.4Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-            </svg>
-          )}
-        </button>
+        <ThemeToggle theme={theme} onToggle={toggleTheme} />
         <div className="s-mode-switch" role="group" aria-label="模式切换">
           <button className="s-mode-btn active">普通</button>
           <button className="s-mode-btn" onClick={props.onSwitchToPro} title="高级功能：映射预览、批量治理、报表导出等">专业</button>

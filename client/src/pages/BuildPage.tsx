@@ -1,7 +1,7 @@
 // AgentFlow 构建模块：三步流水线（定义需求 → 审图发布 → 验证交付）+ DSL 导入导出 + 构建规范
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  buildApi, downloadUrl, apiUrl, api, BUILD_STATUS_LABEL,
+  buildApi, downloadUrl, api, BUILD_STATUS_LABEL,
   type BuildTask, type BuildRequirement, type BuildCheck, type BuildTemplates,
   type BuildGenerateResult, type BuildReqField, type BuildReqStep, type BuildReqInteraction,
   type LlmConfigList, type BuildChatResult, type BuildChatMessage, type ChatMsg, type ChatPatch, type FolderNode, type BuildTag,

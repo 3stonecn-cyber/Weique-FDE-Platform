@@ -120,19 +120,6 @@ export type MigrationStatus =
   | 'published'      // 已发布
   | 'failed';        // 失败
 
-export const STAGES = [
-  'read_source',     // 读取源
-  'parse',           // 解析
-  'extract_deps',    // API/LLM 抽取映射
-  'match_address',   // 服务地址匹配
-  'create_deps',     // 依赖创建
-  'create_workflow', // 建工作流
-  'save_draft',      // 存 draft
-  'publish',         // 发布
-  'verify',          // 读回校验
-] as const;
-export type StageName = typeof STAGES[number];
-
 export interface ParsedSummary {
   nodeCount: number;
   edgeCount: number;

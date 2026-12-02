@@ -1,5 +1,5 @@
 // 依赖注册表：批量去重创建 API/LLM/子流程/循环体，回填 id；递归迁移子流程
-import type { FlowJSON10, DepKind } from '../types';
+import type { FlowJSON10 } from '../types';
 import { DepPlan, ConversionResult, convertFlow, resolveDsl } from '../converter/engine';
 import { DepPlanner } from './planner';
 import { upsertDep, getDepByKey } from '../db';
@@ -20,7 +20,7 @@ export class DependencyRegistry {
   planner = new DepPlanner();
 
   /** 转换并收集该流程的所有依赖计划 */
-  async collectAndConvert(flow: FlowJSON10, name: string, depth = 0): Promise<{ result: ConversionResult; plans: DepPlan[] }> {
+  async collectAndConvert(flow: FlowJSON10, name: string, _depth = 0): Promise<{ result: ConversionResult; plans: DepPlan[] }> {
     const plans: DepPlan[] = [];
     const result = await convertFlow(flow, async (kind, node, extra) => {
       const p = await this.planner.plan(kind, node, extra);

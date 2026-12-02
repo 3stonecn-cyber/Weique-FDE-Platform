@@ -255,6 +255,14 @@ export function fmtMs(ms: number | null | undefined): string {
   return `${(ms / 1000).toFixed(1)}s`;
 }
 
+/** 只显示时分秒（设置页/模型页用），与 fmtTime 区分：不带日期 */
+export function fmtClock(iso?: string): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleTimeString('zh-CN', { hour12: false });
+}
+
 export function fmtTime(s: string): string {
   if (!s) return '';
   const d = new Date(s);

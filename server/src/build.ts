@@ -297,7 +297,7 @@ export function firstOut(node: any): string | null {
 }
 
 /** 从链尾向前找最近可引用节点，返回 ${nodeId.field}；找不到返回 null */
-function refOf(last: any, nodes: any[]): string | null {
+function refOf(_last: any, nodes: any[]): string | null {
   for (let i = nodes.length - 1; i >= 0; i--) {
     const f = firstOut(nodes[i]);
     if (f) return `\${${nodes[i].id}.${f}}`;

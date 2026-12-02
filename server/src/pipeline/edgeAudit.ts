@@ -63,7 +63,6 @@ export function buildEdgeAudit(sourceJson: unknown, dsl: unknown, mappings: Arra
     if (m?.sourceNodeId && m?.targetNodeId) nodeMap.set(String(m.sourceNodeId), String(m.targetNodeId));
   }
 
-  const sEdgeKey = (e: any) => `${String(e.sourceNodeId ?? e.source)}->${String(e.targetNodeId ?? e.target)}`;
   const tEdgeKey = (e: any) => `${String(e.source)}->${String(e.target)}`;
 
   const tgtEdgeIndex = new Map<string, any>();

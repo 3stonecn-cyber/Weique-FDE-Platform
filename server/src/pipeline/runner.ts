@@ -4,7 +4,7 @@ import { getFlow, getLatestMigration, createMigration, updateMigration, resetMig
 import { readFlowById } from '../api10';
 import { listWorkflows, createWorkflow, saveDraft, publishWorkflow, getVersions, getWorkflow } from '../api20';
 import { DependencyRegistry, DepMapValue } from '../deps/registry';
-import { DepPlan, convertFlow, resolveDsl, hasUnresolvedDeps } from '../converter/engine';
+import { DepPlan, resolveDsl, hasUnresolvedDeps } from '../converter/engine';
 import { scanResidual } from '../converter/variableRewrite';
 import { buildPreflight } from './preflight';
 import { emitMigrationEvent } from './events';
@@ -12,13 +12,6 @@ import { truncate } from '../httpClient';
 import { CONTRACTS } from '../constants';
 
 const registry = new DependencyRegistry();
-
-interface FlowCtx {
-  flowId: number;
-  migration: MigrationRecord;
-  source: FlowJSON10 | null;
-  plans: DepPlan[] | null;
-}
 
 function parseSummary(flow: FlowJSON10): ParsedSummary {
   const typeDist: Record<string, number> = {};
@@ -511,7 +504,7 @@ export async function runBatch(flowIds: number[], opts: { dryRun: boolean; resum
 }
 
 // ============ 读回校验 ============
-async function verifyMigration(m: MigrationRecord, sink: Sink): Promise<any> {
+async function verifyMigration(m: MigrationRecord, _sink: Sink): Promise<any> {
   const source: FlowJSON10 = JSON.parse(m.sourceJson!);
   const srcSummary = parseSummary(source);
   const targetId = m.targetWorkflowId!;

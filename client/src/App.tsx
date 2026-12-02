@@ -1,7 +1,8 @@
 // 应用外壳（FDE 平台）：
 //   非嵌入模式：顶栏（面包屑/⌘K 搜索/状态）+ 二级导航（工作台/流程迁移/构建/提示词/配置）+ 模块内容
 //   嵌入模式（?embed=1 或 iframe）：沿用旧版精简外壳（顶栏 + 顶部导航），行为不变
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ThemeToggle, useTheme } from './components/ThemeToggle';
 import { SettingsPage } from './pages/SettingsPage';
 import AiBuildPage from './pages/AiBuildPage';
 import LoginPage from './pages/LoginPage';
@@ -9,7 +10,6 @@ import UsersPage from './pages/UsersPage';
 import AuditLogPage from './pages/AuditPage2';
 import BackupPage from './pages/BackupPage';
 import { HelpDrawer } from './components/HelpUI';
-import { HELP } from './helpText';
 import { FlowsPage } from './pages/FlowsPage';
 import { MigrationPage } from './pages/MigrationPage';
 import { ResultsPage } from './pages/ResultsPage';
@@ -136,38 +136,8 @@ export function App() {
   };
   const [embed] = useState(detectEmbed);
   useEffect(() => { void refreshAuth(); }, []);
-  // 主题：'light' | 'dark'，与 index.html 防闪烁脚本共用 localStorage 'wmc-theme'
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    try { return localStorage.getItem('wmc-theme') === 'dark' ? 'dark' : 'light'; } catch { return 'light'; }
-  });
-  const toggleTheme = () => {
-    setTheme(prev => {
-      const next = prev === 'dark' ? 'light' : 'dark';
-      try { localStorage.setItem('wmc-theme', next); } catch { /* 忽略 */ }
-      document.documentElement.setAttribute('data-theme', next);
-      return next;
-    });
-  };
-  // 日/月切换按钮（太阳 = 当前深色点击切亮，月亮 = 当前亮色点击切深）
-  const ThemeToggle = (
-    <button
-      className={`pf-theme-btn ${embed ? 'pf-theme-embed' : ''}`}
-      onClick={toggleTheme}
-      title={theme === 'dark' ? '切换为白色界面' : '切换为深色界面'}
-      aria-label={theme === 'dark' ? '切换到白色界面' : '切换到深色界面'}
-    >
-      {theme === 'dark' ? (
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-          <circle cx="12" cy="12" r="4.4" stroke="currentColor" strokeWidth="1.8" />
-          <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
-      ) : (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-          <path d="M20.2 14.2A8.4 8.4 0 0 1 9.8 3.8a8.4 8.4 0 1 0 10.4 10.4Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-        </svg>
-      )}
-    </button>
-  );
+  const { theme, toggleTheme } = useTheme();
+  const themeToggle = <ThemeToggle theme={theme} onToggle={toggleTheme} className={embed ? 'pf-theme-embed' : ''} />;
   // 从流程清单点「开始迁移」时递增，用于让已挂载的迁移页切换到该流程
   const [migrateFocus, setMigrateFocus] = useState(0);
   const lastProHash = useRef<string>(isSimpleHash() ? '#/flows' : location.hash);
@@ -284,7 +254,7 @@ export function App() {
                 <button className="mode-btn" onClick={() => switchMode('simple')}>普通</button>
                 <button className="mode-btn active">专业</button>
               </div>
-              {ThemeToggle}
+              {themeToggle}
               <button className="btn btn-outline btn-sm help-btn" onClick={() => setHelpOpen(true)} title="查看使用步骤与术语解释">? 使用指南</button>
               {env && (
                 <span className="env-pill env-real" title="当前运行环境">
@@ -335,7 +305,7 @@ export function App() {
           <span className="pf-bell-dot" />
         </span>
         <span className={`pf-pill ${pillCls}`} title={pillTitle}><i />{pillText}</span>
-        {ThemeToggle}
+        {themeToggle}
         <div className="pf-user" ref={userMenuRef}>
           <button className="pf-user-chip" onClick={() => setUserMenuOpen(v => !v)}
             title={auth.user ? `${auth.user.displayName}（${ROLE_LABEL[auth.user.role] ?? auth.user.role}）` : 'FDE 工程师'}>

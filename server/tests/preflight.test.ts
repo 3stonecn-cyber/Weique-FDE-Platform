@@ -1,7 +1,7 @@
 // 迁移前完整性检查：占位子流程 / 依赖缺口 / 丢弃参数 / 未回填依赖
 import { describe, it, expect } from 'vitest';
 import { buildPreflight } from '../src/pipeline/preflight';
-import type { DepPlan, MappingInfo } from '../src/converter/engine';
+import type { DepPlan } from '../src/converter/engine';
 
 describe('buildPreflight（plans 路径）', () => {
   it('占位子流程 → 阻断项且需人工确认', () => {

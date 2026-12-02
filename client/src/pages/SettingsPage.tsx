@@ -1,11 +1,10 @@
 // 系统配置页：1.0/2.0 双系统 + 模型匹配 + 运行接口模板 + 通用配置 + 治理/安全状态
 import React, { useEffect, useState } from 'react';
 import { api, SettingsShape, RunTemplate, LlmCandidates, LlmMapEntry, V10Captcha, SecurityStatus, GovernanceReport, DuplicateGroup } from '../api';
-import { InfoTip, PageHeader, Steps, useToast, JsonView, copyText } from '../components/ui';
+import { InfoTip, PageHeader, Steps, useToast, JsonView, copyText, fmtClock } from '../components/ui';
 import { GLOSSARY_MAP } from '../help';
 import { LlmNodesSection } from './LlmNodes';
 
-const emptyRun: RunTemplate = { method: 'POST', pathTemplate: '', bodyTemplate: '', headersTemplate: '', responsePath: '' };
 const emptyMap = { v10Code: '', v10Name: '', v20Id: '', v20Name: '' };
 
 interface TestState { running: boolean; result: any; error: string | null }
@@ -296,7 +295,7 @@ export function SettingsPage() {
             <span>
               2.0 来源：<span className="mono">{candidates.v20Url || '—'}</span>
               ｜1.0 模型 {v10NeedsLogin ? <b className="muted">待登录</b> : <><b>{candidates.v10.length}</b> 个</>}，2.0 LLM 配置 <b>{candidates.v20.length}</b> 个
-              {fmtTime(candidates.fetchedAt) && <span className="muted">｜{fmtTime(candidates.fetchedAt)} 拉取</span>}
+              {fmtClock(candidates.fetchedAt) && <span className="muted">｜{fmtClock(candidates.fetchedAt)} 拉取</span>}
             </span>
           </div>
         )}
@@ -504,7 +503,7 @@ function GovernanceCard(props: { onToast: (m: string, k?: 'ok' | 'err' | 'warn')
           <span>迁移记录 <b>{report.totalMigrations}</b> 条</span>
           <span className={report.duplicateGroups ? 'warn-text' : 'ok-text'}>重复产物组 <b>{report.duplicateGroups}</b></span>
           <span>已标记测试 <b>{report.testMarked}</b> 条</span>
-          <span className="muted small">检测时间 {fmtTime(report.checkedAt)}</span>
+          <span className="muted small">检测时间 {fmtClock(report.checkedAt)}</span>
         </div>
       )}
       {report && report.groups.length === 0 && (
@@ -536,7 +535,7 @@ function DuplicateGroupCard(props: { g: DuplicateGroup; busy: number | null; onM
               <td className="mono small">{e.targetWorkflowId || '—'}</td>
               <td>{e.versionNumber ?? '—'}</td>
               <td><span className="small">{e.status}</span>{e.error && <span className="err-text small" title={e.error}>（有错误）</span>}</td>
-              <td className="muted small">{fmtTime(e.updatedAt)}</td>
+              <td className="muted small">{fmtClock(e.updatedAt)}</td>
               <td>{e.isTest ? <span className="tag tag-warn">测试</span> : <span className="muted small">—</span>}</td>
               <td>
                 <button className="btn-link" disabled={props.busy !== null} onClick={() => props.onMark([e.migrationId], !e.isTest)}>
@@ -603,12 +602,12 @@ function SecurityCard(props: { onToast: (m: string, k?: 'ok' | 'err' | 'warn') =
               <span className={st.key.exists ? 'ok-text small' : 'err-text small'}>
                 {st.key.exists ? `已存在 · 权限 ${st.key.mode ?? '—'} · ${st.key.size ?? '—'} 字节` : '未找到（服务启动时会自动生成）'}
               </span>
-              {st.key.keyId && <span className="muted small">指纹 {st.key.keyId}{st.key.createdAt ? ` · 创建于 ${fmtTime(st.key.createdAt)}` : ''}</span>}
+              {st.key.keyId && <span className="muted small">指纹 {st.key.keyId}{st.key.createdAt ? ` · 创建于 ${fmtClock(st.key.createdAt)}` : ''}</span>}
             </div>
             <div className="sec-item">
               <span className="sec-label">登录会话</span>
-              <span className={st.sessions.v10.loggedIn ? 'ok-text small' : 'muted small'}>1.0：{st.sessions.v10.loggedIn ? `已登录${st.sessions.v10.loginAt ? `（${fmtTime(st.sessions.v10.loginAt)}）` : ''}` : '未登录'}</span>
-              <span className={st.sessions.v20.loggedIn ? 'ok-text small' : 'muted small'}>2.0：{st.sessions.v20.loggedIn ? `已登录${st.sessions.v20.loginAt ? `（${fmtTime(st.sessions.v20.loginAt)}）` : ''}` : '未登录'}</span>
+              <span className={st.sessions.v10.loggedIn ? 'ok-text small' : 'muted small'}>1.0：{st.sessions.v10.loggedIn ? `已登录${st.sessions.v10.loginAt ? `（${fmtClock(st.sessions.v10.loginAt)}）` : ''}` : '未登录'}</span>
+              <span className={st.sessions.v20.loggedIn ? 'ok-text small' : 'muted small'}>2.0：{st.sessions.v20.loggedIn ? `已登录${st.sessions.v20.loginAt ? `（${fmtClock(st.sessions.v20.loginAt)}）` : ''}` : '未登录'}</span>
               <span className="muted small">token 仅存服务进程内存；重启服务或修改连接信息后需重新登录。</span>
             </div>
           </div>
@@ -627,14 +626,6 @@ function SecurityCard(props: { onToast: (m: string, k?: 'ok' | 'err' | 'warn') =
       )}
     </div>
   );
-}
-
-/** 服务端拉取时间 → 本地时分秒 */
-function fmtTime(iso?: string): string {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleTimeString('zh-CN', { hour12: false });
 }
 
 /** 2.0 LLM 配置下拉展示：名称（模型编码）· 已停用 */
