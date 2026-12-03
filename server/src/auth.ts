@@ -93,6 +93,13 @@ export async function login(kind: 'v10' | 'v20', opts?: { captcha?: string; chec
     const cfg = kind === 'v10' ? settings.sys10 : settings.sys20;
     const contract = kind === 'v10' ? CONTRACTS.v10.login : CONTRACTS.v20.login;
     const base = kind === 'v10' ? settings.sys10.backendUrl : settings.sys20.url;
+    // 首次部署未配置凭据时给出可操作的提示，而不是把平台返回的「密码不能为空」直接抛给前端
+    if (!String(base ?? '').trim()) {
+      throw new Error(`未配置 ${kind === 'v10' ? '1.0' : '2.0'} 平台地址：请到「系统配置」填写地址与账号密码后重试`);
+    }
+    if (!String(cfg.username ?? '').trim() || !String(cfg.password ?? '').trim()) {
+      throw new Error(`未配置 ${kind === 'v10' ? '1.0' : '2.0'} 平台账号或密码：请到「系统配置」填写后重试`);
+    }
     const plain = new HttpClient(kind, base, async () => null);
     let body: Record<string, unknown>;
     if (kind === 'v10') {

@@ -405,6 +405,12 @@ export function PromptVersionsPage(_props: { onGo: (hash: string) => void }) {
           </div>
           <div className={`pv-folder-src ${folderMeta.error ? 'pv-folder-src-err' : ''}`}>
             {folderMeta.error ? `目录读取失败：${folderMeta.error}` : `目录来自 ${folderMeta.source?.label ?? '智能体 2.0'}`}
+            {folderMeta.error && (
+              <button className="pv-link" style={{ marginLeft: 6 }}
+                onClick={() => { location.hash = '#/settings'; }}>
+                去系统配置
+              </button>
+            )}
           </div>
           <ul className="pv-tree">
             <li>
